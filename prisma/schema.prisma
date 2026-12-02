@@ -18,29 +18,31 @@ enum StaffRole {
 }
 
 model Student {
-  id                String   @id @default(cuid())
-  studentId         String   @unique
-  fullName          String
-  passwordHash      String?
-  mustChangePassword Boolean @default(true)
-  isActive          Boolean  @default(true)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  studentId          String   @unique
+  fullName           String
+  passwordHash       String?
+  mustChangePassword Boolean  @default(true)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   grades        Grade[]
   termSummaries StudentTermSummary[]
+  sessions      StudentSession[]
 
   @@index([fullName])
 }
 
 model StaffAccount {
-  id           String    @id @default(cuid())
-  username     String    @unique
+  id           String         @id @default(cuid())
+  username     String         @unique
   passwordHash String
-  role         StaffRole @default(STAFF)
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  role         StaffRole      @default(STAFF)
+  isActive     Boolean        @default(true)
+  sessions     StaffSession[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 }
 
 model Course {
@@ -55,12 +57,12 @@ model Course {
 }
 
 model AcademicTerm {
-  id          String   @id @default(cuid())
+  id           String   @id @default(cuid())
   academicYear String
-  studyYear   Int
-  semester    Semester
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  studyYear    Int
+  semester     Semester
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   grades        Grade[]
   termSummaries StudentTermSummary[]
@@ -93,15 +95,15 @@ model StudentTermSummary {
   academicTermId           String
   previousTotalCredits     Int?
   previousTotalGradePoints Decimal? @db.Decimal(8, 2)
-  previousGpa               Decimal? @db.Decimal(4, 2)
-  previousLetterGrade       String?
+  previousGpa              Decimal? @db.Decimal(4, 2)
+  previousLetterGrade      String?
   semesterTotalCredits     Int?
   semesterTotalGradePoints Decimal? @db.Decimal(8, 2)
-  semesterGpa               Decimal? @db.Decimal(4, 2)
+  semesterGpa              Decimal? @db.Decimal(4, 2)
   semesterLetterGrade      String?
   cumulativeCredits        Int?
   cumulativeGradePoints    Decimal? @db.Decimal(8, 2)
-  cumulativeGpa             Decimal? @db.Decimal(4, 2)
+  cumulativeGpa            Decimal? @db.Decimal(4, 2)
   cumulativeLetterGrade    String?
   academicStanding         String?
   createdAt                DateTime @default(now())
@@ -111,4 +113,30 @@ model StudentTermSummary {
   academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
 
   @@unique([studentId, academicTermId])
+}
+
+model StudentSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  studentId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([expiresAt])
+}
+
+model StaffSession {
+  id             String   @id @default(cuid())
+  tokenHash      String   @unique
+  staffAccountId String
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  staffAccount StaffAccount @relation(fields: [staffAccountId], references: [id], onDelete: Cascade)
+
+  @@index([staffAccountId])
+  @@index([expiresAt])
 }
