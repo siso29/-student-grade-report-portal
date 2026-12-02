@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private student records - never upload to GitHub
+/private-data/
+
+# Generated Prisma Client
+/src/generated/prisma/

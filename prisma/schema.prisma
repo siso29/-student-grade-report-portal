@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Semester {
+  I
+  II
+}
+
+enum StaffRole {
+  ADMIN
+  STAFF
+}
+
+model Student {
+  id                String   @id @default(cuid())
+  studentId         String   @unique
+  fullName          String
+  passwordHash      String?
+  mustChangePassword Boolean @default(true)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  grades        Grade[]
+  termSummaries StudentTermSummary[]
+
+  @@index([fullName])
+}
+
+model StaffAccount {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  role         StaffRole @default(STAFF)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Course {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  title     String
+  credits   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  grades Grade[]
+}
+
+model AcademicTerm {
+  id          String   @id @default(cuid())
+  academicYear String
+  studyYear   Int
+  semester    Semester
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  grades        Grade[]
+  termSummaries StudentTermSummary[]
+
+  @@unique([academicYear, studyYear, semester])
+}
+
+model Grade {
+  id             String   @id @default(cuid())
+  studentId      String
+  courseId       String
+  academicTermId String
+  numericGrade   Decimal  @db.Decimal(5, 2)
+  letterGrade    String
+  gradePoint     Decimal  @db.Decimal(6, 2)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, courseId, academicTermId])
+  @@index([academicTermId])
+}
+
+model StudentTermSummary {
+  id                       String   @id @default(cuid())
+  studentId                String
+  academicTermId           String
+  previousTotalCredits     Int?
+  previousTotalGradePoints Decimal? @db.Decimal(8, 2)
+  previousGpa               Decimal? @db.Decimal(4, 2)
+  previousLetterGrade       String?
+  semesterTotalCredits     Int?
+  semesterTotalGradePoints Decimal? @db.Decimal(8, 2)
+  semesterGpa               Decimal? @db.Decimal(4, 2)
+  semesterLetterGrade      String?
+  cumulativeCredits        Int?
+  cumulativeGradePoints    Decimal? @db.Decimal(8, 2)
+  cumulativeGpa             Decimal? @db.Decimal(4, 2)
+  cumulativeLetterGrade    String?
+  academicStanding         String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicTerm AcademicTerm @relation(fields: [academicTermId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, academicTermId])
+}

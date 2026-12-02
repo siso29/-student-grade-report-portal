@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: student-grade-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: student_grades
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - student-grade-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d student_grades"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  student-grade-data:
