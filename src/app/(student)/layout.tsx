@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { LogoutButton } from "@/components/auth/logout-button";
 import { requireStudent } from "@/server/dal/auth";
@@ -27,6 +28,24 @@ export default async function StudentLayout({
               <p className="text-xs text-white/70">Dire Dawa University</p>
             </div>
           </div>
+
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 text-sm sm:flex"
+          >
+            <Link
+              href="/dashboard"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/results"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Results
+            </Link>
+          </nav>
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">

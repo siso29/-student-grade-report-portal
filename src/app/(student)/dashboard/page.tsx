@@ -52,6 +52,12 @@ export default async function DashboardPage() {
           here once they are published by the registrar. No results are shown
           until an official record is available.
         </p>
+        <Link
+          href="/results"
+          className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+        >
+          View results
+        </Link>
       </section>
 
       <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
