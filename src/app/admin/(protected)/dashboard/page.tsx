@@ -38,19 +38,19 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grade import</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
-              Preview
+              Import
             </span>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Validate a CSV of course grades before anything is saved. The
-            preview checks every row and reports problems; it does not write to
-            the database.
+            Validate a CSV of course grades, review the summary, then confirm
+            the import. Nothing is written until you approve it, and rejected
+            rows block the whole file.
           </p>
           <Link
             href="/admin/import"
             className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
           >
-            Open import preview
+            Open grade import
           </Link>
         </section>
 

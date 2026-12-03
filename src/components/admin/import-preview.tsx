@@ -11,6 +11,45 @@ interface PreviewResponse extends ImportPreviewPayload {
   retryAfterSeconds?: number;
 }
 
+interface ApplySummary {
+  totalRows: number;
+  students: number;
+  courses: number;
+  terms: number;
+  gradesUpserted: number;
+}
+
+interface ApplyResponse {
+  ok?: boolean;
+  batchId?: string;
+  summary?: ApplySummary;
+  error?: string;
+  retryAfterSeconds?: number;
+  unknownStudentCount?: number;
+  unknownStudentIds?: string[];
+  conflicts?: Array<{
+    code: string;
+    titles: string[];
+    credits: number[];
+  }>;
+  headerErrors?: string[];
+}
+
+const EMPTY_PREVIEW: PreviewResponse = {
+  ok: false,
+  headerErrors: [],
+  totalDataRows: 0,
+  acceptedCount: 0,
+  rejectedCount: 0,
+  acceptedStudentCount: 0,
+  acceptedCourseCount: 0,
+  acceptedTermCount: 0,
+  accepted: [],
+  rejected: [],
+  acceptedTruncated: false,
+  rejectedTruncated: false,
+};
+
 function formatWait(seconds: number): string {
   if (seconds < 60) {
     return `${seconds} second${seconds === 1 ? "" : "s"}`;
@@ -67,10 +106,29 @@ export function ImportPreview() {
   const [result, setResult] = useState<PreviewResponse | null>(null);
   const [formKey, setFormKey] = useState(0);
 
+  const [confirming, setConfirming] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
+  const [applyDetails, setApplyDetails] = useState<string[]>([]);
+  const [applied, setApplied] = useState<{
+    batchId: string;
+    summary: ApplySummary;
+  } | null>(null);
+
+  const busy = pending || applying;
+
+  function clearApplyState() {
+    setConfirming(false);
+    setApplying(false);
+    setApplyError(null);
+    setApplyDetails([]);
+    setApplied(null);
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (pending) {
+    if (busy) {
       return;
     }
 
@@ -81,6 +139,7 @@ export function ImportPreview() {
 
     setError(null);
     setResult(null);
+    clearApplyState();
     setPending(true);
 
     try {
@@ -98,17 +157,7 @@ export function ImportPreview() {
       try {
         data = (await response.json()) as PreviewResponse;
       } catch {
-        data = {
-          ok: false,
-          headerErrors: [],
-          totalDataRows: 0,
-          acceptedCount: 0,
-          rejectedCount: 0,
-          accepted: [],
-          rejected: [],
-          acceptedTruncated: false,
-          rejectedTruncated: false,
-        };
+        data = { ...EMPTY_PREVIEW };
       }
 
       if (!response.ok) {
@@ -136,12 +185,114 @@ export function ImportPreview() {
     }
   }
 
+  async function handleApply() {
+    if (!file || applying || !result) {
+      return;
+    }
+
+    setApplyError(null);
+    setApplyDetails([]);
+    setApplying(true);
+
+    try {
+      const body = new FormData();
+      body.append("file", file);
+
+      const response = await fetch("/api/admin/import/apply", {
+        method: "POST",
+        body,
+        credentials: "same-origin",
+      });
+
+      let data: ApplyResponse;
+
+      try {
+        data = (await response.json()) as ApplyResponse;
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          const seconds = data.retryAfterSeconds ?? 600;
+          setApplyError(
+            `Too many import attempts. Please try again in ${formatWait(seconds)}.`
+          );
+        } else if (response.status === 401) {
+          setApplyError("Your session has expired. Please sign in again.");
+          setConfirming(false);
+        } else {
+          setApplyError(
+            data.error ??
+              "Unable to import the file. Nothing was imported. Please try again."
+          );
+        }
+
+        const details: string[] = [];
+
+        if (data.unknownStudentIds && data.unknownStudentIds.length > 0) {
+          const remaining =
+            (data.unknownStudentCount ?? data.unknownStudentIds.length) -
+            data.unknownStudentIds.length;
+          details.push(
+            `Unknown or unavailable student IDs: ${data.unknownStudentIds.join(", ")}${
+              remaining > 0 ? ` and ${remaining} more` : ""
+            }`
+          );
+        }
+
+        if (data.conflicts && data.conflicts.length > 0) {
+          for (const conflict of data.conflicts) {
+            details.push(
+              `Course ${conflict.code} appears with titles ${conflict.titles
+                .map((title) => `"${title}"`)
+                .join(", ")} and credits ${conflict.credits.join(", ")}.`
+            );
+          }
+        }
+
+        if (data.headerErrors && data.headerErrors.length > 0) {
+          details.push(...data.headerErrors);
+        }
+
+        setApplyDetails(details);
+        setConfirming(false);
+        return;
+      }
+
+      if (!data.summary || !data.batchId) {
+        setApplyError(
+          "The import finished but no summary was returned. Check the admin dashboard before retrying."
+        );
+        setConfirming(false);
+        return;
+      }
+
+      setApplied({ batchId: data.batchId, summary: data.summary });
+      setConfirming(false);
+    } catch {
+      setApplyError(
+        "Network error. Nothing was confirmed as imported; check the admin dashboard before retrying."
+      );
+      setConfirming(false);
+    } finally {
+      setApplying(false);
+    }
+  }
+
   function resetForm() {
     setFile(null);
     setError(null);
     setResult(null);
     setFormKey((value) => value + 1);
+    clearApplyState();
   }
+
+  const canApply =
+    result !== null &&
+    result.ok &&
+    result.rejectedCount === 0 &&
+    result.acceptedCount > 0;
 
   return (
     <div className="space-y-5">
@@ -159,12 +310,13 @@ export function ImportPreview() {
               name="file"
               type="file"
               accept=".csv,text/csv"
-              disabled={pending}
+              disabled={busy}
               aria-describedby={hintId}
               onChange={(event) => {
                 setFile(event.target.files?.[0] ?? null);
                 setError(null);
                 setResult(null);
+                clearApplyState();
               }}
               className="mt-1.5 block w-full cursor-pointer rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-foreground file:mr-3 file:rounded-md file:border-0 file:bg-navy file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-navy-soft disabled:cursor-not-allowed disabled:opacity-60"
             />
@@ -178,13 +330,14 @@ export function ImportPreview() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              disabled={pending}
+              disabled={busy}
               className="inline-flex items-center justify-center rounded-lg bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-soft disabled:cursor-not-allowed disabled:opacity-60"
             >
               {pending ? "Validating…" : "Validate file"}
             </button>
             <p className="text-xs text-muted">
-              Preview only — no grades are saved by this step.
+              Validation is read-only. Grades are saved only after you confirm
+              the import.
             </p>
           </div>
         </form>
@@ -198,6 +351,51 @@ export function ImportPreview() {
         >
           {error}
         </div>
+      ) : null}
+
+      {applied ? (
+        <section
+          role="status"
+          aria-live="polite"
+          className="space-y-4 rounded-xl border border-success/30 bg-green-50 p-5 sm:p-6"
+        >
+          <div>
+            <h2 className="text-lg font-semibold text-success">
+              Import complete
+            </h2>
+            <p className="mt-1 text-sm leading-6 text-foreground">
+              Grades were saved in a single transaction. Students were matched
+              to existing records; no student accounts were created.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-4">
+            <StatCard
+              label="Rows"
+              value={applied.summary.gradesUpserted}
+              tone="success"
+            />
+            <StatCard
+              label="Students"
+              value={applied.summary.students}
+              tone="neutral"
+            />
+            <StatCard
+              label="Courses"
+              value={applied.summary.courses}
+              tone="neutral"
+            />
+            <StatCard
+              label="Terms"
+              value={applied.summary.terms}
+              tone="neutral"
+            />
+          </div>
+
+          <p className="text-xs text-muted">
+            Import batch: <span className="font-mono">{applied.batchId}</span>
+          </p>
+        </section>
       ) : null}
 
       {result ? (
@@ -252,8 +450,7 @@ export function ImportPreview() {
 
               <p className="text-xs leading-5 text-muted">
                 {result.acceptedCount + result.rejectedCount} rows were checked.
-                Nothing has been written to the database. Accepted rows still
-                need a separate import step.
+                Nothing has been written to the database.
               </p>
 
               {result.accepted.length > 0 ? (
@@ -356,6 +553,127 @@ export function ImportPreview() {
                   </div>
                 </div>
               ) : null}
+
+              {!applied && result.rejectedCount > 0 ? (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-foreground">
+                  Fix every rejected row and validate the file again. Imports
+                  are all-or-nothing, so nothing can be applied while any row is
+                  rejected.
+                </p>
+              ) : null}
+
+              {!applied && canApply ? (
+                <div className="space-y-4 border-t border-line pt-4">
+                  {applyError ? (
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="rounded-lg border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger"
+                    >
+                      <p className="font-semibold">{applyError}</p>
+                      {applyDetails.length > 0 ? (
+                        <ul className="mt-2 list-disc space-y-1 pl-5">
+                          {applyDetails.map((detail) => (
+                            <li key={detail}>{detail}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {confirming ? (
+                    <div className="space-y-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-4">
+                      <div>
+                        <h3 className="text-sm font-semibold text-navy">
+                          Confirm import
+                        </h3>
+                        <p className="mt-1 text-sm leading-6 text-foreground">
+                          This writes grades to the database and records an
+                          audit entry. Review the totals before continuing.
+                        </p>
+                      </div>
+
+                      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                        <div>
+                          <dt className="text-xs uppercase tracking-wide text-muted">
+                            Rows
+                          </dt>
+                          <dd className="font-semibold tabular-nums text-navy">
+                            {result.acceptedCount}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-wide text-muted">
+                            Students
+                          </dt>
+                          <dd className="font-semibold tabular-nums text-navy">
+                            {result.acceptedStudentCount}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-wide text-muted">
+                            Courses
+                          </dt>
+                          <dd className="font-semibold tabular-nums text-navy">
+                            {result.acceptedCourseCount}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs uppercase tracking-wide text-muted">
+                            Terms
+                          </dt>
+                          <dd className="font-semibold tabular-nums text-navy">
+                            {result.acceptedTermCount}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={handleApply}
+                          disabled={applying}
+                          className="inline-flex items-center justify-center rounded-lg bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {applying
+                            ? "Importing…"
+                            : `Apply import (${result.acceptedCount} rows)`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirming(false);
+                            setApplyError(null);
+                            setApplyDetails([]);
+                          }}
+                          disabled={applying}
+                          className="rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setApplyError(null);
+                          setApplyDetails([]);
+                          setConfirming(true);
+                        }}
+                        className="rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+                      >
+                        Apply import
+                      </button>
+                      <p className="text-xs text-muted">
+                        Next step asks for confirmation. Nothing has been saved
+                        yet.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : null}
             </>
           )}
 
@@ -363,7 +681,8 @@ export function ImportPreview() {
             <button
               type="button"
               onClick={resetForm}
-              className="rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+              disabled={applying}
+              className="rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               Validate another file
             </button>

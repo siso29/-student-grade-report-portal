@@ -64,6 +64,56 @@ test("caps previews while keeping full counts", () => {
   assert.equal(preview.rejectedTruncated, true);
   assert.equal(preview.accepted[0].rowNumber, 2);
   assert.equal(preview.accepted[99].rowNumber, 101);
+  // Distinct counts cover the full file, not just the returned preview rows.
+  assert.equal(preview.acceptedStudentCount, 250);
+  assert.equal(preview.acceptedCourseCount, 250);
+  assert.equal(preview.acceptedTermCount, 1);
+});
+
+test("counts distinct students, courses, and terms across rows", () => {
+  const rows: GradeImportModule.AcceptedImportRow[] = [
+    {
+      ...acceptedRow(2),
+      data: {
+        ...acceptedRow(2).data,
+        studentId: "STU1",
+        courseCode: "CS1",
+      },
+    },
+    {
+      ...acceptedRow(3),
+      data: {
+        ...acceptedRow(3).data,
+        studentId: "STU2",
+        courseCode: "CS2",
+        semester: "II",
+      },
+    },
+    {
+      ...acceptedRow(4),
+      data: {
+        ...acceptedRow(4).data,
+        studentId: "STU2",
+        courseCode: "CS2",
+        studyYear: 3,
+      },
+    },
+  ];
+
+  const preview = toImportPreview(
+    {
+      ok: true,
+      headerErrors: [],
+      accepted: rows,
+      rejected: [],
+      totalDataRows: rows.length,
+    },
+    100
+  );
+
+  assert.equal(preview.acceptedStudentCount, 2);
+  assert.equal(preview.acceptedCourseCount, 2);
+  assert.equal(preview.acceptedTermCount, 3);
 });
 
 test("does not mark previews as truncated below the limit", () => {
