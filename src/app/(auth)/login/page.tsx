@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { LoginForm } from "@/components/auth/login-form";
@@ -78,6 +79,16 @@ export default async function LoginPage() {
           <p className="mt-6 border-t border-line pt-4 text-xs leading-5 text-muted">
             Forgot your password? Contact the university registrar or ICT
             office to have it reset.
+          </p>
+
+          <p className="mt-2 text-xs leading-5 text-muted">
+            University staff?{" "}
+            <Link
+              href="/admin/login"
+              className="font-semibold text-navy underline underline-offset-2"
+            >
+              Staff sign in
+            </Link>
           </p>
         </div>
       </section>

@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function LogoutButton() {
+export function LogoutButton({
+  redirectTo = "/login",
+}: {
+  redirectTo?: string;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -26,7 +30,7 @@ export function LogoutButton() {
         throw new Error("Logout failed");
       }
 
-      router.replace("/login");
+      router.replace(redirectTo);
       router.refresh();
     } catch {
       setFailed(true);

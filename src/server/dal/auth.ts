@@ -100,7 +100,7 @@ export async function requireStaff(
 
   if (!result.ok) {
     if (result.reason === "UNAUTHENTICATED") {
-      redirect("/login");
+      redirect("/admin/login");
     }
 
     redirect("/admin/dashboard");

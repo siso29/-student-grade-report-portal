@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+
+import { LogoutButton } from "@/components/auth/logout-button";
+import { requireStaff } from "@/server/dal/auth";
+
+export const instant = false;
+
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const staff = await requireStaff();
+  const roleLabel = staff.role === "ADMIN" ? "Administrator" : "Staff";
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-navy text-white">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-xs font-bold ring-1 ring-white/20">
+              DDU
+            </div>
+            <div>
+              <p className="text-sm font-semibold leading-tight">Staff Portal</p>
+              <p className="text-xs text-white/70">Dire Dawa University</p>
+            </div>
+          </div>
+
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 text-sm sm:flex"
+          >
+            <Link
+              href="/admin/dashboard"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Dashboard
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-medium leading-tight">
+                {staff.username}
+              </p>
+              <p className="text-xs text-white/70">{roleLabel}</p>
+            </div>
+            <LogoutButton redirectTo="/admin/login" />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        {children}
+      </main>
+
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
+          Dire Dawa University · Staff Portal
+        </div>
+      </footer>
+    </div>
+  );
+}

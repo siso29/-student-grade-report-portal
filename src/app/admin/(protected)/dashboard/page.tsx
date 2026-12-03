@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+
+import { requireStaff } from "@/server/dal/auth";
+
+export const metadata: Metadata = {
+  title: "Staff dashboard",
+};
+
+export const instant = false;
+
+const ROLE_LABELS = {
+  ADMIN: "Administrator",
+  STAFF: "Staff",
+} as const;
+
+export default async function AdminDashboardPage() {
+  const staff = await requireStaff();
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-sm font-medium text-muted">Staff dashboard</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
+          Welcome, {staff.username}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">
+          Signed in as{" "}
+          <span className="font-medium text-foreground">
+            {ROLE_LABELS[staff.role]}
+          </span>
+          .
+        </p>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-navy">Grade import</h2>
+            <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
+              Planned
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Validated grade import and review tools will be available here in a
+            later phase. No grades can be changed from this screen yet.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-navy">Student records</h2>
+            <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
+              Planned
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Lookup and correction tools will be added with audit logging so
+            every change is attributable to a staff account.
+          </p>
+        </section>
+      </div>
+
+      <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-navy">Account</h2>
+        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+              Username
+            </dt>
+            <dd className="mt-1 font-medium text-foreground">
+              {staff.username}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
+              Role
+            </dt>
+            <dd className="mt-1 font-medium text-foreground">
+              {ROLE_LABELS[staff.role]}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-4 border-t border-line pt-4 text-xs leading-5 text-muted">
+          Staff actions are audited. Sign out from the header when you finish,
+          especially on a shared computer.
+        </p>
+      </section>
+    </div>
+  );
+}
