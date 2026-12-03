@@ -24,3 +24,17 @@ export const loginIdentifierLimiter = createRateLimiter(
 );
 
 export const loginIpLimiter = createRateLimiter(LOGIN_IP_POLICY);
+
+/**
+ * Password change throttling. A valid session is required, so the bucket is
+ * keyed per student to slow brute-forcing the current password with a stolen
+ * session. The bucket resets on a successful change.
+ */
+export const PASSWORD_CHANGE_POLICY = {
+  limit: 5,
+  windowMs: 15 * 60 * 1000,
+};
+
+export const passwordChangeLimiter = createRateLimiter(
+  PASSWORD_CHANGE_POLICY
+);

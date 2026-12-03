@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { requireStudent } from "@/server/dal/auth";
 
@@ -25,6 +26,24 @@ export default async function DashboardPage() {
           </span>
         </p>
       </div>
+
+      {student.mustChangePassword ? (
+        <section className="rounded-xl border border-accent/40 bg-amber-50 px-5 py-4">
+          <h2 className="text-sm font-semibold text-amber-900">
+            Change your temporary password
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-amber-900/90">
+            You are signed in with a temporary password. Set a new one to
+            protect your account.
+          </p>
+          <Link
+            href="/settings/password"
+            className="mt-3 inline-flex rounded-md bg-navy px-3 py-2 text-sm font-semibold text-white hover:bg-navy-soft"
+          >
+            Change password
+          </Link>
+        </section>
+      ) : null}
 
       <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-navy">Academic results</h2>
@@ -56,8 +75,15 @@ export default async function DashboardPage() {
           </div>
         </dl>
         <p className="mt-4 border-t border-line pt-4 text-xs leading-5 text-muted">
-          You are signed in with a secure server-side session. Sign out from
-          the header when you finish, especially on a shared computer.
+          You are signed in with a secure server-side session.{" "}
+          <Link
+            href="/settings/password"
+            className="font-semibold text-navy underline underline-offset-2"
+          >
+            Change password
+          </Link>
+          . Sign out from the header when you finish, especially on a shared
+          computer.
         </p>
       </section>
     </div>

@@ -24,6 +24,7 @@ export interface CurrentStudent {
   readonly id: string;
   readonly studentId: string;
   readonly fullName: string;
+  readonly mustChangePassword: boolean;
 }
 
 export interface CurrentStaff {
@@ -50,6 +51,7 @@ export const getCurrentStudent = cache(
       id: session.student.id,
       studentId: session.student.studentId,
       fullName: session.student.fullName,
+      mustChangePassword: session.student.mustChangePassword,
     };
   }
 );

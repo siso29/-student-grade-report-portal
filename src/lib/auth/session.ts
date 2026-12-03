@@ -111,6 +111,7 @@ export async function getStudentSession() {
           id: true,
           studentId: true,
           fullName: true,
+          mustChangePassword: true,
           isActive: true,
         },
       },
@@ -189,6 +190,23 @@ export async function revokeStudentSession(): Promise<void> {
       },
     });
   }
+
+  cookieStore.delete(STUDENT_COOKIE);
+}
+
+/**
+ * Revokes every student session for an account (e.g. after a password change)
+ * and clears the current browser cookie. The caller should create a fresh
+ * session afterwards if the user should stay signed in.
+ */
+export async function revokeAllStudentSessions(
+  studentId: string
+): Promise<void> {
+  const cookieStore = await cookies();
+
+  await prisma.studentSession.deleteMany({
+    where: { studentId },
+  });
 
   cookieStore.delete(STUDENT_COOKIE);
 }
