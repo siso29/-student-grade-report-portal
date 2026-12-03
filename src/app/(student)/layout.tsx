@@ -1,0 +1,54 @@
+import type { ReactNode } from "react";
+
+import { LogoutButton } from "@/components/auth/logout-button";
+import { requireStudent } from "@/server/dal/auth";
+
+export const instant = false;
+
+export default async function StudentLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const student = await requireStudent();
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-navy text-white">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-xs font-bold ring-1 ring-white/20">
+              DDU
+            </div>
+            <div>
+              <p className="text-sm font-semibold leading-tight">
+                Student Grade Portal
+              </p>
+              <p className="text-xs text-white/70">Dire Dawa University</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-medium leading-tight">
+                {student.fullName}
+              </p>
+              <p className="text-xs text-white/70">{student.studentId}</p>
+            </div>
+            <LogoutButton />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        {children}
+      </main>
+
+      <footer className="border-t border-line bg-surface">
+        <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
+          Dire Dawa University · Student Grade Portal
+        </div>
+      </footer>
+    </div>
+  );
+}
