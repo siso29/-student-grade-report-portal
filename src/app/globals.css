@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+/*
+ * Student Grade Portal — academic theme tokens.
+ *
+ * Palette:
+ * - Navy  #142B4A : primary brand, headings, primary buttons, body text
+ * - White #FFFFFF : cards and surfaces
+ * - Base  #F5F7FA : application background
+ * - Accent #F59E0B: selection, emphasis bars, non-text accents (not small text)
+ *
+ * Contrast targets:
+ * - navy on white / #F5F7FA  → AAA body text
+ * - muted on white / #F5F7FA → AA body text
+ * - accent is reserved for non-text decoration because it fails AA as text
+ */
+
+/* The portal is light-theme only for now. Class-based dark variants stay
+ * inert until a future opt-in theme is designed. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f5f7fa;
+  --foreground: #142b4a;
+  --surface: #ffffff;
+  --navy: #142b4a;
+  --navy-soft: #1f3d63;
+  --accent: #f59e0b;
+  --muted: #5b6b7c;
+  --border: #d9e0e8;
+  --danger: #b42318;
+  --success: #067647;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
+  min-height: 100%;
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--navy);
 }
