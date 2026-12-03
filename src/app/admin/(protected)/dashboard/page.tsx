@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { requireStaff } from "@/server/dal/auth";
 
@@ -37,13 +38,20 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grade import</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
-              Planned
+              Preview
             </span>
           </div>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Validated grade import and review tools will be available here in a
-            later phase. No grades can be changed from this screen yet.
+            Validate a CSV of course grades before anything is saved. The
+            preview checks every row and reports problems; it does not write to
+            the database.
           </p>
+          <Link
+            href="/admin/import"
+            className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+          >
+            Open import preview
+          </Link>
         </section>
 
         <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">

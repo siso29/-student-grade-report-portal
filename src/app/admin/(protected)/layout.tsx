@@ -38,6 +38,12 @@ export default async function AdminLayout({
             >
               Dashboard
             </Link>
+            <Link
+              href="/admin/import"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Import
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
