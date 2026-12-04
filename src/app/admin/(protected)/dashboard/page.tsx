@@ -33,7 +33,7 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-3">
         <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grade import</h2>
@@ -51,6 +51,25 @@ export default async function AdminDashboardPage() {
             className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
           >
             Open grade import
+          </Link>
+        </section>
+
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-navy">Course catalogue</h2>
+            <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
+              {staff.role === "ADMIN" ? "Manage" : "View"}
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Browse course codes, titles, and credit hours. Administrators can
+            add courses and correct catalogue details.
+          </p>
+          <Link
+            href="/admin/courses"
+            className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+          >
+            View courses
           </Link>
         </section>
 

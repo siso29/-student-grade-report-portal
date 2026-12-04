@@ -44,6 +44,12 @@ export default async function AdminLayout({
             >
               Import
             </Link>
+            <Link
+              href="/admin/courses"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Courses
+            </Link>
             {staff.role === "ADMIN" ? (
               <Link
                 href="/admin/students"
@@ -80,6 +86,12 @@ export default async function AdminLayout({
             className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           >
             Import
+          </Link>
+          <Link
+            href="/admin/courses"
+            className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            Courses
           </Link>
           {staff.role === "ADMIN" ? (
             <Link
