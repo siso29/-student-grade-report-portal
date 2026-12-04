@@ -15,7 +15,7 @@ export default async function StudentLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-navy text-white">
+      <header className="bg-navy text-white print:hidden">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-xs font-bold ring-1 ring-white/20">
@@ -63,7 +63,7 @@ export default async function StudentLayout({
         {children}
       </main>
 
-      <footer className="border-t border-line bg-surface">
+      <footer className="border-t border-line bg-surface print:hidden">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
           Dire Dawa University · Student Grade Portal
         </div>
