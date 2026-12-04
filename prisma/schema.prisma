@@ -71,6 +71,7 @@ model Student {
   grades        Grade[]
   termSummaries StudentTermSummary[]
   sessions      StudentSession[]
+  auditLogs     AuditLog[]
 
   @@index([fullName])
   @@index([universityId])
@@ -193,6 +194,7 @@ model StaffSession {
 model AuditLog {
   id             String   @id @default(cuid())
   staffAccountId String?
+  studentId      String?
   action         String
   entityType     String
   entityId       String?
@@ -201,8 +203,10 @@ model AuditLog {
   createdAt      DateTime @default(now())
 
   staffAccount StaffAccount? @relation(fields: [staffAccountId], references: [id], onDelete: SetNull)
+  student      Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
 
   @@index([staffAccountId])
+  @@index([studentId])
   @@index([entityType, entityId])
   @@index([createdAt])
 }

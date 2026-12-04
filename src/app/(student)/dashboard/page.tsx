@@ -76,6 +76,12 @@ export default async function DashboardPage() {
             Full results
           </Link>
           <Link
+            href="/profile"
+            className="inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background"
+          >
+            Profile
+          </Link>
+          <Link
             href="/settings/password"
             className="inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background"
           >

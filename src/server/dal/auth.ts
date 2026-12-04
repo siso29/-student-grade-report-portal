@@ -25,6 +25,7 @@ export interface CurrentStudent {
   readonly studentId: string;
   readonly fullName: string;
   readonly mustChangePassword: boolean;
+  readonly isActive: boolean;
 }
 
 export interface CurrentStaff {
@@ -52,6 +53,7 @@ export const getCurrentStudent = cache(
       studentId: session.student.studentId,
       fullName: session.student.fullName,
       mustChangePassword: session.student.mustChangePassword,
+      isActive: session.student.isActive,
     };
   }
 );
