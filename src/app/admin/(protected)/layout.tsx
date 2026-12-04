@@ -44,6 +44,14 @@ export default async function AdminLayout({
             >
               Import
             </Link>
+            {staff.role === "ADMIN" ? (
+              <Link
+                href="/admin/students"
+                className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                Students
+              </Link>
+            ) : null}
           </nav>
 
           <div className="flex items-center gap-3">
@@ -56,6 +64,32 @@ export default async function AdminLayout({
             <LogoutButton redirectTo="/admin/login" />
           </div>
         </div>
+
+        <nav
+          aria-label="Primary mobile"
+          className="flex items-center gap-1 border-t border-white/10 px-4 py-2 text-sm sm:hidden"
+        >
+          <Link
+            href="/admin/dashboard"
+            className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            Dashboard
+          </Link>
+          <Link
+            href="/admin/import"
+            className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            Import
+          </Link>
+          {staff.role === "ADMIN" ? (
+            <Link
+              href="/admin/students"
+              className="rounded-md px-3 py-1.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Students
+            </Link>
+          ) : null}
+        </nav>
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">

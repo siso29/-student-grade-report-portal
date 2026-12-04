@@ -58,13 +58,29 @@ export default async function AdminDashboardPage() {
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Student records</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
-              Planned
+              {staff.role === "ADMIN" ? "Manage" : "Admin only"}
             </span>
           </div>
-          <p className="mt-2 text-sm leading-6 text-muted">
-            Lookup and correction tools will be added with audit logging so
-            every change is attributable to a staff account.
-          </p>
+          {staff.role === "ADMIN" ? (
+            <>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Register students, search records, correct names, activate or
+                deactivate accounts, and reset temporary passwords. Every
+                change is audited.
+              </p>
+              <Link
+                href="/admin/students"
+                className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+              >
+                Manage students
+              </Link>
+            </>
+          ) : (
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Student record management is restricted to administrators. Ask an
+              administrator if a student record needs to be corrected.
+            </p>
+          )}
         </section>
       </div>
 
