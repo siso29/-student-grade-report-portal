@@ -37,8 +37,6 @@ async function setSessionCookie(
 export async function createStudentSession(
   studentId: string
 ): Promise<void> {
-  await revokeStaffSession();
-
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
   const expiresAt = getExpirationDate();
@@ -65,8 +63,6 @@ export async function createStudentSession(
 export async function createStaffSession(
   staffAccountId: string
 ): Promise<void> {
-  await revokeStudentSession();
-
   const token = generateSessionToken();
   const tokenHash = hashSessionToken(token);
   const expiresAt = getExpirationDate();
@@ -112,6 +108,7 @@ export async function getStudentSession() {
           studentId: true,
           fullName: true,
           isActive: true,
+          mustChangePassword: true,
         },
       },
     },
