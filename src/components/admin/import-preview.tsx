@@ -336,8 +336,9 @@ export function ImportPreview() {
               {pending ? "Validating…" : "Validate file"}
             </button>
             <p className="text-xs text-muted">
-              Validation is read-only. Grades are saved only after you confirm
-              the import.
+              Validation is read-only. Grades are saved as drafts only after you
+              confirm the import, and remain hidden from students until
+              published.
             </p>
           </div>
         </form>
@@ -364,8 +365,10 @@ export function ImportPreview() {
               Import complete
             </h2>
             <p className="mt-1 text-sm leading-6 text-foreground">
-              Grades were saved in a single transaction. Students were matched
-              to existing records; no student accounts were created.
+              Grades were saved as drafts in a single transaction. Students
+              were matched to existing records; no student accounts were
+              created. Publish the drafts from grade management when they are
+              verified.
             </p>
           </div>
 
@@ -588,8 +591,9 @@ export function ImportPreview() {
                           Confirm import
                         </h3>
                         <p className="mt-1 text-sm leading-6 text-foreground">
-                          This writes grades to the database and records an
-                          audit entry. Review the totals before continuing.
+                          This writes draft grades to the database and records
+                          an audit entry. Students will not see them until they
+                          are published. Review the totals before continuing.
                         </p>
                       </div>
 

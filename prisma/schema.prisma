@@ -26,6 +26,11 @@ enum ImportStatus {
   FAILED
 }
 
+enum GradeStatus {
+  DRAFT
+  PUBLISHED
+}
+
 model University {
   id        String   @id @default(cuid())
   code      String   @unique
@@ -128,6 +133,7 @@ model Grade {
   numericGrade   Decimal  @db.Decimal(5, 2)
   letterGrade    String
   gradePoint     Decimal  @db.Decimal(6, 2)
+  status         GradeStatus @default(PUBLISHED)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -137,6 +143,8 @@ model Grade {
 
   @@unique([studentId, courseId, academicTermId])
   @@index([academicTermId])
+  @@index([studentId, status])
+  @@index([status])
 }
 
 model StudentTermSummary {

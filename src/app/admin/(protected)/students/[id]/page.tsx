@@ -63,6 +63,20 @@ export default async function StudentDetailPage({
             {student.studentId}
           </span>
         </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link
+            href={`/admin/grades/new?student=${student.id}`}
+            className="inline-flex rounded-md border border-navy px-3 py-1.5 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+          >
+            Add grade
+          </Link>
+          <Link
+            href={`/admin/grades?q=${encodeURIComponent(student.studentId)}`}
+            className="inline-flex rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-navy transition-colors hover:bg-background"
+          >
+            Review grades
+          </Link>
+        </div>
       </div>
 
       <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">

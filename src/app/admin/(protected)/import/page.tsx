@@ -22,7 +22,9 @@ export default async function ImportPage() {
         <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted">
           Upload a CSV to check every row, then confirm the import. Validation
           runs in memory and writes nothing; grades are saved only after you
-          approve the summary.
+          approve the summary. Imported grades are saved as drafts and stay
+          hidden from students until an administrator reviews and publishes
+          them.
         </p>
       </div>
 

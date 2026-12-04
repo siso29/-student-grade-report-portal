@@ -33,7 +33,7 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grade import</h2>
@@ -43,14 +43,32 @@ export default async function AdminDashboardPage() {
           </div>
           <p className="mt-2 text-sm leading-6 text-muted">
             Validate a CSV of course grades, review the summary, then confirm
-            the import. Nothing is written until you approve it, and rejected
-            rows block the whole file.
+            the import. Imported grades are saved as drafts until published.
           </p>
           <Link
             href="/admin/import"
             className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
           >
             Open grade import
+          </Link>
+        </section>
+
+        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-navy">Grades</h2>
+            <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
+              Review
+            </span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Enter grades manually, review drafts, and publish verified results.
+            Students only see published grades.
+          </p>
+          <Link
+            href="/admin/grades"
+            className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+          >
+            Manage grades
           </Link>
         </section>
 

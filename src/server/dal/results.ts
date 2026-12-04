@@ -46,6 +46,7 @@ export async function getCurrentStudentResults(
     prisma.grade.findMany({
       where: {
         studentId: student.id,
+        status: "PUBLISHED",
         ...(Object.keys(termFilter).length > 0
           ? { academicTerm: termFilter }
           : {}),
@@ -165,7 +166,7 @@ export async function getStudentResultFilterOptions(): Promise<StudentResultFilt
   const terms = await prisma.academicTerm.findMany({
     where: {
       OR: [
-        { grades: { some: { studentId: student.id } } },
+        { grades: { some: { studentId: student.id, status: "PUBLISHED" } } },
         { termSummaries: { some: { studentId: student.id } } },
       ],
     },

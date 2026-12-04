@@ -63,8 +63,8 @@ function requireId(
  * - If the staff account has a university, students must belong to it.
  * - Courses and academic terms are created only when absent; existing course
  *   titles/credits are left untouched.
- * - Grades are upserted, so re-running the same file is idempotent and updates
- *   corrected marks.
+ * - Grades are upserted as drafts, so re-running the same file is idempotent,
+ *   updates corrected marks, and never publishes anything automatically.
  * - An ImportBatch and AuditLog entry are written with the same transaction.
  */
 export async function applyGradeImport(
@@ -194,6 +194,7 @@ export async function applyGradeImport(
             numericGrade: row.numericGrade,
             letterGrade: row.letterGrade,
             gradePoint: row.gradePoint,
+            status: "DRAFT",
           },
           create: {
             studentId,
@@ -202,6 +203,7 @@ export async function applyGradeImport(
             numericGrade: row.numericGrade,
             letterGrade: row.letterGrade,
             gradePoint: row.gradePoint,
+            status: "DRAFT",
           },
         });
 
