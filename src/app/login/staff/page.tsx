@@ -1,10 +1,12 @@
-import { Suspense } from "react";
-import { LoginForm } from "@/app/login/page";
+import { redirect } from "next/navigation";
+import { getStaffSession } from "@/lib/auth/session";
+import { LegacyRoleLoginForm } from "@/components/auth/legacy-role-login-form";
 
-export default function StaffLoginPage() {
-  return (
-    <Suspense fallback={<main className="auth-layout"><section className="auth-panel">Loading...</section></main>}>
-      <LoginForm fixedRole="staff" />
-    </Suspense>
-  );
+export const instant = false;
+
+export default async function StaffLoginPage() {
+  const session = await getStaffSession();
+  if (session) redirect("/staff");
+
+  return <LegacyRoleLoginForm role="staff" />;
 }

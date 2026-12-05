@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   applicationName: "Student Grade Portal",
   title: {
-    default: "Student Grade Portal | Dire Dawa University",
+    default: "Student Grade Report Portal | Dire Dawa University",
     template: "%s | Student Grade Portal",
   },
   description:
