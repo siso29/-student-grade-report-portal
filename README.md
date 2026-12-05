@@ -1,4 +1,7 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Software Engineering Student Portal
+
+A secure academic results and progress portal built for Software Engineering
+students.
 
 ## Getting Started
 

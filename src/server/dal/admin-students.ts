@@ -138,8 +138,6 @@ export interface StudentAdminDetail {
   readonly fullName: string;
   readonly isActive: boolean;
   readonly createdAt: Date;
-  readonly university: { readonly code: string; readonly name: string } | null;
-  readonly campus: { readonly code: string; readonly name: string } | null;
   readonly gradeCount: number;
   readonly sessionCount: number;
   readonly results: readonly StudentTermResult[];
@@ -162,8 +160,6 @@ export async function getStudentAdminDetail(
       fullName: true,
       isActive: true,
       createdAt: true,
-      university: { select: { code: true, name: true } },
-      campus: { select: { code: true, name: true } },
       grades: {
         select: {
           id: true,
@@ -264,8 +260,6 @@ export async function getStudentAdminDetail(
     fullName: student.fullName,
     isActive: student.isActive,
     createdAt: student.createdAt,
-    university: student.university,
-    campus: student.campus,
     gradeCount: student._count.grades,
     sessionCount: student._count.sessions,
     results: buildStudentResults(gradeRows, summaryRows),

@@ -68,22 +68,6 @@ export default async function ProfilePage() {
             }
           />
           <Detail
-            label="University"
-            value={
-              profile.university
-                ? `${profile.university.name} (${profile.university.code})`
-                : "Not assigned"
-            }
-          />
-          <Detail
-            label="Campus"
-            value={
-              profile.campus
-                ? `${profile.campus.name} (${profile.campus.code})`
-                : "Not assigned"
-            }
-          />
-          <Detail
             label="Member since"
             value={profile.createdAt.toLocaleDateString("en-GB", {
               year: "numeric",
@@ -99,7 +83,7 @@ export default async function ProfilePage() {
         <h2 className="text-lg font-semibold text-navy">Profile information</h2>
         <p className="mt-1.5 text-sm leading-6 text-muted">
           Your student ID, academic records, and account status are protected.
-          Contact the registrar or ICT office if an official record is wrong.
+          Contact your portal administrator if an academic record is incorrect.
         </p>
         <div className="mt-4">
           <ProfileForm initialFullName={profile.fullName} />

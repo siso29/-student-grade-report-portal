@@ -81,27 +81,7 @@ export default async function StudentDetailPage({
 
       <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-navy">Account details</h2>
-        <dl className="mt-4 grid gap-5 text-sm sm:grid-cols-3">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-              University
-            </dt>
-            <dd className="mt-1 font-medium text-foreground">
-              {student.university
-                ? `${student.university.name} (${student.university.code})`
-                : "Not assigned"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-              Campus
-            </dt>
-            <dd className="mt-1 font-medium text-foreground">
-              {student.campus
-                ? `${student.campus.name} (${student.campus.code})`
-                : "Not assigned"}
-            </dd>
-          </div>
+        <dl className="mt-4 grid gap-5 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-muted">
               Member since

@@ -25,7 +25,7 @@ function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+    <div className="dashboard-card rounded-2xl border border-line bg-surface p-5 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">
         {label}
       </p>
@@ -55,40 +55,35 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="dashboard-welcome student-dashboard-welcome">
         <div>
-          <p className="text-sm font-medium text-muted">Student dashboard</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
-            Welcome, {student.fullName}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted">
-            Student ID:{" "}
-            <span className="font-medium text-foreground">
-              {student.studentId}
-            </span>
+          <p className="dashboard-eyebrow">Student workspace</p>
+          <h1>Welcome, {student.fullName}</h1>
+          <p className="dashboard-subtitle">
+            Student ID: <span>{student.studentId}</span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="dashboard-quick-links">
           <Link
             href="/results"
-            className="inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+            className="dashboard-quick-link dashboard-quick-link-primary"
           >
-            Full results
+            Full results <span aria-hidden="true">→</span>
           </Link>
           <Link
             href="/profile"
-            className="inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background"
+            className="dashboard-quick-link"
           >
             Profile
           </Link>
           <Link
             href="/settings/password"
-            className="inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background"
+            className="dashboard-quick-link"
           >
             Account settings
           </Link>
         </div>
-      </div>
+      </section>
 
       {student.mustChangePassword ? (
         <section className="rounded-xl border border-accent/40 bg-amber-50 px-5 py-4">
@@ -109,7 +104,7 @@ export default async function DashboardPage() {
       ) : null}
 
       {latestTerm ? (
-        <section className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <p className="text-xs font-medium uppercase tracking-wide text-muted">
@@ -128,7 +123,7 @@ export default async function DashboardPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-xl border border-line bg-surface p-8 text-center shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
           <h2 className="text-lg font-semibold text-navy">
             No published results yet
           </h2>
@@ -176,7 +171,7 @@ export default async function DashboardPage() {
         />
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+      <section className="dashboard-card rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted">
@@ -255,7 +250,7 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      <section className="rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+      <section className="dashboard-card rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <h2 className="text-lg font-semibold text-navy">
           Academic performance summary
         </h2>

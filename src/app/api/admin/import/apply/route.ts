@@ -165,7 +165,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     if (result.status === "unknown_students") {
       return errorResponse(
-        "Some student IDs do not exist or are outside your university. Nothing was imported.",
+        "Some student IDs are not active in this portal. Nothing was imported.",
         400,
         {
           unknownStudentCount: result.studentIds.length,

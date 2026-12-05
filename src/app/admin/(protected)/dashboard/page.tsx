@@ -19,22 +19,21 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm font-medium text-muted">Staff dashboard</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
-          Welcome, {staff.username}
-        </h1>
-        <p className="mt-1.5 text-sm text-muted">
-          Signed in as{" "}
-          <span className="font-medium text-foreground">
-            {ROLE_LABELS[staff.role]}
-          </span>
-          .
-        </p>
-      </div>
+      <section className="dashboard-welcome admin-dashboard-welcome">
+        <div>
+          <p className="dashboard-eyebrow">Staff workspace</p>
+          <h1>
+            Welcome, {staff.username}
+          </h1>
+          <p className="dashboard-subtitle">
+            Manage course results and student records.
+          </p>
+        </div>
+        <span className="dashboard-role">{ROLE_LABELS[staff.role]}</span>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grade import</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
@@ -53,7 +52,7 @@ export default async function AdminDashboardPage() {
           </Link>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Grades</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
@@ -72,7 +71,7 @@ export default async function AdminDashboardPage() {
           </Link>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Course catalogue</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">
@@ -91,7 +90,7 @@ export default async function AdminDashboardPage() {
           </Link>
         </section>
 
-        <section className="rounded-xl border border-line bg-surface p-6 shadow-sm">
+        <section className="dashboard-card rounded-2xl border border-line bg-surface p-6 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-navy">Student records</h2>
             <span className="rounded-full bg-background px-2.5 py-1 text-xs font-medium text-muted">

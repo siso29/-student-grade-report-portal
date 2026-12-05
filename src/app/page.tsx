@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { PortalLogo } from "@/components/brand/portal-logo";
 import { getCurrentStaff, getCurrentStudent } from "@/server/dal/auth";
 
 export const instant = false;
@@ -16,14 +17,12 @@ export default async function Home() {
 
   return (
     <main className="landing">
-      <div className="landing-card">
-        <div className="brand-mark">DDU</div>
-        <p className="eyebrow">Academic services</p>
-        <h1>Student Grade Report Portal</h1>
-        <p className="landing-copy">
-          View academic results securely or manage student records from one
-          portal.
-        </p>
+      <section className="login-launcher" aria-label="Portal sign in">
+        <PortalLogo size={72} className="brand-logo" />
+        <h1>
+          Software Engineering
+          <span>Student Portal</span>
+        </h1>
         <div className="landing-actions">
           <Link className="button button-primary" href="/login">
             Student sign in
@@ -32,7 +31,7 @@ export default async function Home() {
             Staff sign in
           </Link>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

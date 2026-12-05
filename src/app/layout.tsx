@@ -13,13 +13,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  applicationName: "Student Grade Portal",
+  applicationName: "Software Engineering Student Portal",
   title: {
-    default: "Student Grade Report Portal | Dire Dawa University",
-    template: "%s | Student Grade Portal",
+    default: "Software Engineering Student Portal",
+    template: "%s | SE Student Portal",
   },
   description:
-    "Secure academic results portal for Dire Dawa University students and staff.",
+    "A secure academic results and progress portal built for Software Engineering students.",
   referrer: "strict-origin-when-cross-origin",
   robots: {
     index: false,

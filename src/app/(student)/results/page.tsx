@@ -197,7 +197,7 @@ export default async function ResultsPage({
     <div className="space-y-6 print:space-y-3">
       <section className="hidden border-b-2 border-navy pb-4 print:block">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-navy">
-          Dire Dawa University
+          Software Engineering Student Portal
         </p>
         <h1 className="mt-1 text-2xl font-bold text-navy">
           Student Grade Report
@@ -326,9 +326,8 @@ export default async function ResultsPage({
       )}
 
       <p className="text-xs leading-5 text-muted print:mt-4 print:border-t print:border-slate-300 print:pt-2">
-        This portal shows results published by Dire Dawa University for your
-        account. It is not an official transcript. For official records, request
-        a transcript from the registrar. Keep printed copies confidential.
+        This portal shows results published for your account. It is not an
+        official transcript. Keep printed copies confidential.
       </p>
     </div>
   );

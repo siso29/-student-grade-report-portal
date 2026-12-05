@@ -47,8 +47,8 @@ export default async function ChangePasswordPage() {
 
       <p className="text-xs leading-5 text-muted">
         Changing your password signs out your other devices. If you suspect
-        someone else knows your password, change it immediately and contact the
-        university ICT office.
+        someone else knows your password, change it immediately and contact
+        your portal administrator.
       </p>
     </div>
   );

@@ -9,8 +9,6 @@ export interface StudentProfile {
   readonly fullName: string;
   readonly isActive: boolean;
   readonly createdAt: Date;
-  readonly university: { readonly code: string; readonly name: string } | null;
-  readonly campus: { readonly code: string; readonly name: string } | null;
 }
 
 /**
@@ -28,8 +26,6 @@ export async function getCurrentStudentProfile(): Promise<StudentProfile> {
       fullName: true,
       isActive: true,
       createdAt: true,
-      university: { select: { code: true, name: true } },
-      campus: { select: { code: true, name: true } },
     },
   });
 

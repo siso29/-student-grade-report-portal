@@ -127,7 +127,7 @@ export function ProfileForm({ initialFullName }: { initialFullName: string }) {
           </p>
         ) : (
           <p id={hintId} className="mt-1.5 text-xs text-muted">
-            Use the name as it appears on your university records. Student ID,
+            Use the name on your student records. Student ID,
             grades, and account status cannot be changed here.
           </p>
         )}

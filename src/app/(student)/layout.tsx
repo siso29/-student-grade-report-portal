@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { LogoutButton } from "@/components/auth/logout-button";
+import { PortalLogo } from "@/components/brand/portal-logo";
 import { requireStudent } from "@/server/dal/auth";
 
 export const instant = false;
@@ -15,17 +16,15 @@ export default async function StudentLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-navy text-white print:hidden">
+      <header className="bg-navy text-white shadow-lg shadow-slate-950/10 print:hidden">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-xs font-bold ring-1 ring-white/20">
-              DDU
-            </div>
+            <PortalLogo size={40} className="brand-logo" />
             <div>
               <p className="text-sm font-semibold leading-tight">
-                Student Grade Portal
+                Software Engineering
               </p>
-              <p className="text-xs text-white/70">Dire Dawa University</p>
+              <p className="text-xs text-white/70">Student Portal</p>
             </div>
           </div>
 
@@ -95,7 +94,7 @@ export default async function StudentLayout({
 
       <footer className="border-t border-line bg-surface print:hidden">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
-          Dire Dawa University · Student Grade Portal
+          Software Engineering Student Portal
         </div>
       </footer>
     </div>
