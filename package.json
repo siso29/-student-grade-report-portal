@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "test": "tsx --test src/**/*.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -27,10 +30,14 @@
     "eslint-config-next": "16.5.0",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "overrides": {
     "effect": "3.22.1"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,

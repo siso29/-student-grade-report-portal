@@ -2,6 +2,39 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Start the PostgreSQL service and apply migrations:
+
+```bash
+docker compose up -d
+npm run db:migrate
+npm run db:seed
+```
+
+Start the application:
+
+```bash
+npm run dev
+```
+
+Seeded accounts:
+
+- Staff: `admin` / `Admin123!`
+- Student: `STU-2026001` / `Student123!`
+
+Available checks:
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
 First, run the development server:
 
 ```bash
