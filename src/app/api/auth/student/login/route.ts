@@ -120,7 +120,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     await createStudentSession(attempt.student.id);
 
     return NextResponse.json(
-      { ok: true },
+      {
+        ok: true,
+        mustChangePassword: attempt.student.mustChangePassword,
+      },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (error) {

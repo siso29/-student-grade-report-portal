@@ -53,12 +53,10 @@ export function StudentCreateForm() {
   const router = useRouter();
   const studentIdId = useId();
   const nameId = useId();
-  const passwordId = useId();
   const [state, formAction, pending] = useActionState(
     createStudentAction,
     initialState
   );
-  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (state.createdId) {
@@ -112,41 +110,10 @@ export function StudentCreateForm() {
         <FieldError message={state.fieldErrors?.fullName} />
       </div>
 
-      <div>
-        <label
-          htmlFor={passwordId}
-          className="block text-sm font-medium text-navy"
-        >
-          Temporary password
-        </label>
-        <div className="relative mt-1.5">
-          <input
-            id={passwordId}
-            name="initialPassword"
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={8}
-            maxLength={128}
-            autoComplete="new-password"
-            disabled={pending}
-            aria-invalid={Boolean(state.fieldErrors?.initialPassword)}
-            className="block w-full rounded-lg border border-line bg-white px-3 py-2.5 pr-16 text-sm text-foreground shadow-sm focus:border-navy disabled:cursor-not-allowed disabled:bg-slate-50"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((value) => !value)}
-            aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-semibold text-navy hover:text-navy-soft"
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-        <p className="mt-1.5 text-xs text-muted">
-          At least 8 characters with uppercase, lowercase, and a number. The
-          student must change it at first sign-in.
-        </p>
-        <FieldError message={state.fieldErrors?.initialPassword} />
-      </div>
+      <p className="text-sm text-muted">
+        The student ID will be the temporary password. Students must change it
+        before viewing their grades.
+      </p>
 
       <button
         type="submit"

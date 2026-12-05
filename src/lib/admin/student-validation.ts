@@ -16,7 +16,6 @@ export const STUDENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 export interface StudentCreateInput {
   readonly studentId: string;
   readonly fullName: string;
-  readonly initialPassword: string;
 }
 
 export interface StudentUpdateInput {
@@ -91,10 +90,6 @@ export function validateStudentCreateInput(
   const nameResult = validateStudentProfileInput({
     fullName: payload.fullName,
   });
-  const passwordResult = validatePasswordStrength(
-    payload.initialPassword,
-    "Initial password"
-  );
 
   if ("error" in idResult) {
     fieldErrors.studentId = idResult.error;
@@ -105,15 +100,10 @@ export function validateStudentCreateInput(
       nameResult.fieldErrors.fullName ?? nameResult.error;
   }
 
-  if ("error" in passwordResult) {
-    fieldErrors.initialPassword = passwordResult.error;
-  }
-
   if (
     Object.keys(fieldErrors).length > 0 ||
     !("value" in idResult) ||
-    !nameResult.success ||
-    !("value" in passwordResult)
+    !nameResult.success
   ) {
     return failure(fieldErrors);
   }
@@ -123,7 +113,6 @@ export function validateStudentCreateInput(
     data: {
       studentId: idResult.value,
       fullName: nameResult.data.fullName,
-      initialPassword: passwordResult.value,
     },
   };
 }

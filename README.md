@@ -25,7 +25,11 @@ npm run dev
 Seeded accounts:
 
 - Staff: `admin` / `Admin123!`
-- Student: `STU-2026001` / `Student123!`
+- Sample student: `STU-2026001` / `STU-2026001` (must change password before viewing results)
+
+Students imported from the private roster sign in with their student ID as the
+temporary password. They must choose a new password before viewing academic
+results. Never use these development credentials for a production deployment.
 
 Available checks:
 

@@ -15,7 +15,6 @@ const prisma = new PrismaClient({
 type PrivateRosterRow = {
   studentId: string;
   fullName: string;
-  initialPassword: string;
 };
 
 function parseCsvLine(line: string): string[] {
@@ -59,9 +58,8 @@ async function importPrivateRoster(): Promise<number> {
     return {
       studentId: String(row.studentId).trim(),
       fullName: String(row.fullName).trim(),
-      initialPassword: String(row.initialPassword).trim(),
     };
-  }).filter((row) => row.studentId && row.fullName && row.initialPassword);
+  }).filter((row) => row.studentId && row.fullName);
 
   for (const row of rows) {
     await prisma.student.upsert({
@@ -69,13 +67,11 @@ async function importPrivateRoster(): Promise<number> {
       create: {
         studentId: row.studentId,
         fullName: row.fullName,
-        passwordHash: await hashPassword(row.initialPassword),
-        mustChangePassword: false,
+        passwordHash: await hashPassword(row.studentId),
+        mustChangePassword: true,
       },
       update: {
         fullName: row.fullName,
-        passwordHash: await hashPassword(row.initialPassword),
-        mustChangePassword: false,
         isActive: true,
       },
     });
@@ -133,19 +129,17 @@ async function main() {
     update: {},
   });
 
-  const studentPassword = await hashPassword("Student123!");
+  const sampleStudentId = "STU-2026001";
   const student = await prisma.student.upsert({
-    where: { studentId: "STU-2026001" },
+    where: { studentId: sampleStudentId },
     create: {
-      studentId: "STU-2026001",
+      studentId: sampleStudentId,
       fullName: "Mekdes Alem",
-      passwordHash: studentPassword,
-      mustChangePassword: false,
+      passwordHash: await hashPassword(sampleStudentId),
+      mustChangePassword: true,
     },
     update: {
       fullName: "Mekdes Alem",
-      passwordHash: studentPassword,
-      mustChangePassword: false,
       isActive: true,
     },
   });
@@ -226,7 +220,7 @@ async function main() {
     console.log(`Imported ${importedStudentCount} private roster students.`);
   }
   console.log("Staff: admin / Admin123!");
-  console.log("Student: STU-2026001 / Student123!");
+  console.log("Sample student: STU-2026001 / STU-2026001 (must change password)");
 }
 
 main()

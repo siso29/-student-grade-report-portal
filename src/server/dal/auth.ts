@@ -88,6 +88,16 @@ export async function requireStudent(): Promise<CurrentStudent> {
   return result.value;
 }
 
+export async function requireStudentWithChangedPassword(): Promise<CurrentStudent> {
+  const student = await requireStudent();
+
+  if (student.mustChangePassword) {
+    redirect("/settings/password");
+  }
+
+  return student;
+}
+
 /**
  * Page/Server Action guard for any staff member, optionally limited to roles.
  *

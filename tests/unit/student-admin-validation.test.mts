@@ -16,7 +16,6 @@ const {
 const validCreate = {
   studentId: "RMD15003",
   fullName: "Isak Sherefedin Mohammed",
-  initialPassword: "TempPass123",
 };
 
 test("student ID pattern accepts official-looking identifiers", () => {
@@ -54,13 +53,15 @@ test("trims identifiers and normalizes names on creation", () => {
   }
 });
 
-test("rejects weak, short, and mismatched initial passwords", () => {
-  for (const initialPassword of ["short", "alllowercase1", "ALLUPPER123", "NoDigitsHere"]) {
-    const result = validateStudentCreateInput({
-      ...validCreate,
-      initialPassword,
-    });
-    assert.equal(result.success, false, initialPassword);
+test("student creation does not accept a client-selected temporary password", () => {
+  const result = validateStudentCreateInput({
+    ...validCreate,
+    initialPassword: "attacker-selected",
+  });
+
+  assert.equal(result.success, true);
+  if (result.success) {
+    assert.deepEqual(result.data, validCreate);
   }
 });
 

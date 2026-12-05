@@ -6,7 +6,7 @@ import {
   formatGradeValue,
   semesterLabel,
 } from "@/lib/grades/results";
-import { requireStudent } from "@/server/dal/auth";
+import { requireStudentWithChangedPassword } from "@/server/dal/auth";
 import { getCurrentStudentResults } from "@/server/dal/results";
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ function StatCard({
 }
 
 export default async function DashboardPage() {
-  const student = await requireStudent();
+  const student = await requireStudentWithChangedPassword();
   const terms = await getCurrentStudentResults();
 
   const latestTerm = terms[0] ?? null;

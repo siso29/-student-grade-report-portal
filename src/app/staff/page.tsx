@@ -136,9 +136,13 @@ export default function StaffDashboard() {
               <input name="fullName" placeholder="Full name" required />
             </label>
             <label>
-              Initial password
+              Password reset (existing account)
               <input name="password" type="password" minLength={8} />
             </label>
+            <p className="muted">
+              New students use their student ID as a temporary password and
+              must change it before viewing grades.
+            </p>
             {studentState.error && <p className="form-error">{studentState.error}</p>}
             {studentState.success && <p className="form-success">{studentState.success}</p>}
             <button className="button button-secondary" disabled={studentPending}>

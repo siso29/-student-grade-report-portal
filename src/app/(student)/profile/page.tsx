@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ProfileForm } from "@/components/student/profile-form";
-import { requireStudent } from "@/server/dal/auth";
+import { requireStudentWithChangedPassword } from "@/server/dal/auth";
 import { getCurrentStudentProfile } from "@/server/dal/profile";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ function Detail({
 }
 
 export default async function ProfilePage() {
-  await requireStudent();
+  await requireStudentWithChangedPassword();
   const profile = await getCurrentStudentProfile();
 
   return (

@@ -174,14 +174,13 @@ export async function createStudent(
     if (!studentId || !fullName) {
       return { error: "Student ID and full name are required." };
     }
-
     await prisma.student.upsert({
       where: { studentId },
       create: {
         studentId,
         fullName,
-        passwordHash: password ? await hashPassword(password) : null,
-        mustChangePassword: Boolean(password),
+        passwordHash: await hashPassword(studentId),
+        mustChangePassword: true,
       },
       update: {
         fullName,

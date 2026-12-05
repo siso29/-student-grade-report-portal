@@ -71,6 +71,10 @@ export default async function LoginPage() {
           <p className="mt-1.5 text-sm text-muted">
             Use the student ID and password issued by your university.
           </p>
+          <p className="mt-2 text-xs leading-5 text-muted">
+            For first sign-in, your temporary password is your student ID. You
+            must change it before viewing results.
+          </p>
 
           <div className="mt-6">
             <LoginForm />

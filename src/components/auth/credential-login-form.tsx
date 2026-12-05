@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 interface LoginApiResponse {
   ok?: boolean;
   error?: string;
+  mustChangePassword?: boolean;
   fieldErrors?: Record<string, string>;
   retryAfterSeconds?: number;
 }
@@ -106,7 +107,9 @@ export function CredentialLoginForm({
       }
 
       if (response.ok && data.ok) {
-        router.replace(redirectTo);
+        router.replace(
+          data.mustChangePassword ? "/settings/password" : redirectTo
+        );
         router.refresh();
         return;
       }

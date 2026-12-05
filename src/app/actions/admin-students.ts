@@ -43,7 +43,6 @@ export async function createStudentAction(
   const validation = validateStudentCreateInput({
     studentId: formData.get("studentId"),
     fullName: formData.get("fullName"),
-    initialPassword: formData.get("initialPassword"),
   });
 
   if (!validation.success) {
@@ -51,7 +50,7 @@ export async function createStudentAction(
   }
 
   try {
-    const passwordHash = await hashPassword(validation.data.initialPassword);
+    const passwordHash = await hashPassword(validation.data.studentId);
 
     const student = await prisma.$transaction(async (tx) => {
       const created = await tx.student.create({
@@ -84,7 +83,7 @@ export async function createStudentAction(
     revalidateStudentViews(student.id);
 
     return {
-      success: `Student ${student.studentId} was registered. They must change the temporary password at first sign-in.`,
+      success: `Student ${student.studentId} was registered. Their student ID is the temporary password, which must be changed before viewing grades.`,
       createdId: student.id,
     };
   } catch (error) {

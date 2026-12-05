@@ -8,7 +8,7 @@ import {
   semesterLabel,
   type StudentTermResult,
 } from "@/lib/grades/results";
-import { requireStudent } from "@/server/dal/auth";
+import { requireStudentWithChangedPassword } from "@/server/dal/auth";
 import {
   getCurrentStudentResults,
   getStudentResultFilterOptions,
@@ -166,7 +166,7 @@ export default async function ResultsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const student = await requireStudent();
+  const student = await requireStudentWithChangedPassword();
   const params = await searchParams;
 
   const requestedYear = firstValue(params.year)?.trim();
