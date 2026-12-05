@@ -17,32 +17,87 @@ enum StaffRole {
   STAFF
 }
 
+enum ImportStatus {
+  PENDING
+  VALIDATING
+  READY
+  IMPORTING
+  COMPLETED
+  FAILED
+}
+
+enum GradeStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model University {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campuses      Campus[]
+  students      Student[]
+  staffAccounts StaffAccount[]
+  importBatches ImportBatch[]
+}
+
+model Campus {
+  id           String   @id @default(cuid())
+  universityId String
+  code         String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  students   Student[]
+
+  @@unique([universityId, code])
+  @@index([universityId])
+}
+
 model Student {
   id                 String   @id @default(cuid())
   studentId          String   @unique
   fullName           String
+  universityId       String?
+  campusId           String?
   passwordHash       String?
   mustChangePassword Boolean  @default(true)
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
+  university    University?          @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  campus        Campus?              @relation(fields: [campusId], references: [id], onDelete: SetNull)
   grades        Grade[]
   termSummaries StudentTermSummary[]
   sessions      StudentSession[]
+  auditLogs     AuditLog[]
 
   @@index([fullName])
+  @@index([universityId])
+  @@index([campusId])
 }
 
 model StaffAccount {
-  id           String         @id @default(cuid())
-  username     String         @unique
-  passwordHash String
-  role         StaffRole      @default(STAFF)
-  isActive     Boolean        @default(true)
-  sessions     StaffSession[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id            String         @id @default(cuid())
+  username      String         @unique
+  passwordHash  String
+  role          StaffRole      @default(STAFF)
+  universityId  String?
+  isActive      Boolean        @default(true)
+  sessions      StaffSession[]
+  auditLogs     AuditLog[]
+  importBatches ImportBatch[]
+  university    University?    @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([universityId])
 }
 
 model Course {
@@ -78,6 +133,7 @@ model Grade {
   numericGrade   Decimal  @db.Decimal(5, 2)
   letterGrade    String
   gradePoint     Decimal  @db.Decimal(6, 2)
+  status         GradeStatus @default(PUBLISHED)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -87,6 +143,8 @@ model Grade {
 
   @@unique([studentId, courseId, academicTermId])
   @@index([academicTermId])
+  @@index([studentId, status])
+  @@index([status])
 }
 
 model StudentTermSummary {
@@ -139,4 +197,46 @@ model StaffSession {
 
   @@index([staffAccountId])
   @@index([expiresAt])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  staffAccountId String?
+  studentId      String?
+  action         String
+  entityType     String
+  entityId       String?
+  metadata       Json?
+  ipAddress      String?
+  createdAt      DateTime @default(now())
+
+  staffAccount StaffAccount? @relation(fields: [staffAccountId], references: [id], onDelete: SetNull)
+  student      Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([staffAccountId])
+  @@index([studentId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model ImportBatch {
+  id             String       @id @default(cuid())
+  universityId   String?
+  staffAccountId String
+  source         String
+  status         ImportStatus @default(PENDING)
+  totalRecords   Int          @default(0)
+  validRecords   Int          @default(0)
+  invalidRecords Int          @default(0)
+  errorSummary   Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  university   University?  @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  staffAccount StaffAccount @relation(fields: [staffAccountId], references: [id], onDelete: Restrict)
+
+  @@index([universityId])
+  @@index([staffAccountId])
+  @@index([status])
+  @@index([createdAt])
 }
