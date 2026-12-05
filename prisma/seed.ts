@@ -62,17 +62,20 @@ async function importPrivateRoster(): Promise<number> {
   }).filter((row) => row.studentId && row.fullName);
 
   for (const row of rows) {
+    const passwordHash = await hashPassword(row.studentId);
     await prisma.student.upsert({
       where: { studentId: row.studentId },
       create: {
         studentId: row.studentId,
         fullName: row.fullName,
-        passwordHash: await hashPassword(row.studentId),
+        passwordHash,
         mustChangePassword: true,
       },
       update: {
         fullName: row.fullName,
         isActive: true,
+        passwordHash,
+        mustChangePassword: true,
       },
     });
   }
@@ -141,6 +144,8 @@ async function main() {
     update: {
       fullName: "Mekdes Alem",
       isActive: true,
+      passwordHash: await hashPassword(sampleStudentId),
+      mustChangePassword: true,
     },
   });
 
