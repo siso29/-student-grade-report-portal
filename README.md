@@ -1,76 +1,91 @@
 # Software Engineering Student Portal
 
-A secure academic results and progress portal built for Software Engineering
-students.
+A secure academic results portal for one class/program. Students sign in with
+their student ID, change their temporary password, and view only **published**
+grades. Staff enter grades manually or by CSV, review drafts, and an
+administrator publishes them.
 
-## Getting Started
+Built with Next.js (App Router), React, Prisma, and PostgreSQL.
 
-Create a local environment file:
+## Features
+
+- Student sign-in with student ID + password; temporary passwords must be
+  changed before results are visible.
+- Staff/admin sign-in with username + password and role-based access
+  (`ADMIN` vs `STAFF`).
+- Student dashboard, results by term, academic-year/semester filters, profile,
+  password change, and print / Save-as-PDF.
+- Admin screens for students, courses, academic terms, and grades.
+- Grade workflow: all new grades are **drafts**; only an administrator can
+  publish or unpublish them.
+- CSV grade import with read-only preview, row validation, duplicate detection,
+  all-or-nothing apply, and audit logging.
+- Server-side sessions, scrypt password hashing, same-origin checks, upload
+  limits, and security headers.
+
+## Quick start (local)
 
 ```bash
 cp .env.example .env
-```
-
-Start the PostgreSQL service and apply migrations:
-
-```bash
 docker compose up -d
 npm run db:migrate
 npm run db:seed
-```
-
-Start the application:
-
-```bash
 npm run dev
 ```
 
+Open http://localhost:3000.
+
 Seeded accounts:
 
-- Staff: `admin` / `Admin123!`
-- Sample student: `STU-2026001` / `STU-2026001` (must change password before viewing results)
+| Account | Username | Password |
+|---|---|---|
+| Administrator | `admin` | `Admin123!` (or `ADMIN_PASSWORD`) |
+| Sample student | `STU-2026001` | `STU-2026001` (must change) |
 
-Students imported from the private roster sign in with their student ID as the
-temporary password. They must choose a new password before viewing academic
-results. Never use these development credentials for a production deployment.
+Students from `private-data/student-roster.csv` are imported with their
+student ID as the temporary password. That directory is git-ignored and is
+never uploaded.
 
-Available checks:
+## Using it for a real class
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full Vercel + Neon
+walkthrough. The short version:
+
+1. Create a Neon Postgres database.
+2. Run migrations and seed against the **direct** connection string, with
+   `SEED_DEMO_DATA=false` and a strong `ADMIN_PASSWORD`.
+3. Deploy to Vercel with `DATABASE_URL` set to the **pooled** connection
+   string.
+4. Sign in as `admin`, import grades as CSV, review drafts, then publish.
+
+## Grade CSV format
+
+Required columns (case-insensitive, spaces/underscores tolerated):
+
+```csv
+studentId,courseCode,courseTitle,credits,academicYear,studyYear,semester,numericGrade,letterGrade,gradePoint
+STU-2026001,CS101,Introduction to Computing,3,2026/2027,1,I,92,A,4.0
+```
+
+- `semester`: `I` or `II` (also accepts `1` / `2`).
+- `academicYear`: e.g. `2026/2027` or `2026/27`.
+- `numericGrade` 0–100, `gradePoint` 0–5, `credits` 1–30.
+- Maximum 5,000 rows and 512 KB per file.
+- Imports are all-or-nothing and are saved as drafts.
+
+## Checks
 
 ```bash
-npm test
+npm test          # unit tests
+npm run typecheck
 npm run lint
 npm run build
 ```
 
-First, run the development server:
+## Notes
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- This portal is designed for a **single institution**. Multi-university
+  tenant scoping is not enforced outside CSV imports.
+- Results are not an official transcript.
+- In production, set a strong `ADMIN_PASSWORD`; the default is for local
+  development only.

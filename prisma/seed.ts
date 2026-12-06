@@ -12,6 +12,9 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
 
+const DEMO_STUDENT_ID = "STU-2026001";
+const DEFAULT_ADMIN_PASSWORD = "Admin123!";
+
 type PrivateRosterRow = {
   studentId: string;
   fullName: string;
@@ -43,6 +46,14 @@ function parseCsvLine(line: string): string[] {
   return values;
 }
 
+/**
+ * Imports the private class roster from private-data/student-roster.csv.
+ *
+ * New students receive their student ID as a temporary password and must
+ * change it. Existing students keep their password unless
+ * RESET_ROSTER_PASSWORDS=true is set, so re-running the seed to add students
+ * does not log the whole class out.
+ */
 async function importPrivateRoster(): Promise<number> {
   const rosterPath = resolve(process.cwd(), "private-data/student-roster.csv");
   if (!existsSync(rosterPath)) return 0;
@@ -52,29 +63,51 @@ async function importPrivateRoster(): Promise<number> {
     .filter((line) => line.trim());
   const headers = parseCsvLine(headerLine);
 
-  const rows: PrivateRosterRow[] = lines.map((line) => {
-    const values = parseCsvLine(line);
-    const row = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
-    return {
-      studentId: String(row.studentId).trim(),
-      fullName: String(row.fullName).trim(),
-    };
-  }).filter((row) => row.studentId && row.fullName);
+  const rows: PrivateRosterRow[] = lines
+    .map((line) => {
+      const values = parseCsvLine(line);
+      const row = Object.fromEntries(
+        headers.map((header, index) => [header, values[index] ?? ""])
+      );
+      return {
+        studentId: String(row.studentId).trim(),
+        fullName: String(row.fullName).trim(),
+      };
+    })
+    .filter((row) => row.studentId && row.fullName);
+
+  if (rows.length === 0) return 0;
+
+  const resetPasswords = process.env.RESET_ROSTER_PASSWORDS === "true";
+  const existing = await prisma.student.findMany({
+    where: { studentId: { in: rows.map((row) => row.studentId) } },
+    select: { studentId: true },
+  });
+  const existingIds = new Set(existing.map((row) => row.studentId));
 
   for (const row of rows) {
-    const passwordHash = await hashPassword(row.studentId);
-    await prisma.student.upsert({
-      where: { studentId: row.studentId },
-      create: {
+    if (existingIds.has(row.studentId)) {
+      await prisma.student.update({
+        where: { studentId: row.studentId },
+        data: {
+          fullName: row.fullName,
+          isActive: true,
+          ...(resetPasswords
+            ? {
+                passwordHash: await hashPassword(row.studentId),
+                mustChangePassword: true,
+              }
+            : {}),
+        },
+      });
+      continue;
+    }
+
+    await prisma.student.create({
+      data: {
         studentId: row.studentId,
         fullName: row.fullName,
-        passwordHash,
-        mustChangePassword: true,
-      },
-      update: {
-        fullName: row.fullName,
-        isActive: true,
-        passwordHash,
+        passwordHash: await hashPassword(row.studentId),
         mustChangePassword: true,
       },
     });
@@ -83,24 +116,38 @@ async function importPrivateRoster(): Promise<number> {
   return rows.length;
 }
 
-async function main() {
-  const importedStudentCount = await importPrivateRoster();
+/**
+ * Creates the administrator account. Set ADMIN_PASSWORD to choose the initial
+ * password; without it, the development default is used. Re-running with
+ * ADMIN_PASSWORD set rotates the password, which is also how it is changed
+ * later because there is no staff password screen yet.
+ */
+async function seedAdminAccount(): Promise<void> {
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  const passwordHash = await hashPassword(
+    configuredPassword ?? DEFAULT_ADMIN_PASSWORD
+  );
 
-  const adminPassword = await hashPassword("Admin123!");
   await prisma.staffAccount.upsert({
     where: { username: "admin" },
     create: {
       username: "admin",
-      passwordHash: adminPassword,
+      passwordHash,
       role: "ADMIN",
     },
     update: {
-      passwordHash: adminPassword,
       role: "ADMIN",
       isActive: true,
+      ...(configuredPassword ? { passwordHash } : {}),
     },
   });
+}
 
+/**
+ * Sample courses/student/grades for trying the portal out. Skip this for a
+ * real class by setting SEED_DEMO_DATA=false.
+ */
+async function seedDemoData(): Promise<void> {
   const courses = await Promise.all(
     [
       ["CS101", "Introduction to Computing", 3],
@@ -110,7 +157,11 @@ async function main() {
     ].map(([code, title, credits]) =>
       prisma.course.upsert({
         where: { code: code as string },
-        create: { code: code as string, title: title as string, credits: credits as number },
+        create: {
+          code: code as string,
+          title: title as string,
+          credits: credits as number,
+        },
         update: { title: title as string, credits: credits as number },
       })
     )
@@ -132,19 +183,18 @@ async function main() {
     update: {},
   });
 
-  const sampleStudentId = "STU-2026001";
   const student = await prisma.student.upsert({
-    where: { studentId: sampleStudentId },
+    where: { studentId: DEMO_STUDENT_ID },
     create: {
-      studentId: sampleStudentId,
+      studentId: DEMO_STUDENT_ID,
       fullName: "Mekdes Alem",
-      passwordHash: await hashPassword(sampleStudentId),
+      passwordHash: await hashPassword(DEMO_STUDENT_ID),
       mustChangePassword: true,
     },
     update: {
       fullName: "Mekdes Alem",
       isActive: true,
-      passwordHash: await hashPassword(sampleStudentId),
+      passwordHash: await hashPassword(DEMO_STUDENT_ID),
       mustChangePassword: true,
     },
   });
@@ -176,8 +226,14 @@ async function main() {
         numericGrade,
         letterGrade,
         gradePoint,
+        status: "PUBLISHED",
       },
-      update: { numericGrade, letterGrade, gradePoint },
+      update: {
+        numericGrade,
+        letterGrade,
+        gradePoint,
+        status: "PUBLISHED",
+      },
     });
   }
 
@@ -219,13 +275,29 @@ async function main() {
       academicStanding: "Good Standing",
     },
   });
+}
 
-  console.log("Seeded admin and sample student accounts.");
+async function main() {
+  const importedStudentCount = await importPrivateRoster();
+  await seedAdminAccount();
+
+  const seedDemo = process.env.SEED_DEMO_DATA !== "false";
+  if (seedDemo) {
+    await seedDemoData();
+  }
+
+  console.log("Seeded administrator account.");
   if (importedStudentCount > 0) {
     console.log(`Imported ${importedStudentCount} private roster students.`);
   }
-  console.log("Staff: admin / Admin123!");
-  console.log("Sample student: STU-2026001 / STU-2026001 (must change password)");
+  if (seedDemo) {
+    console.log(
+      `Sample student: ${DEMO_STUDENT_ID} / ${DEMO_STUDENT_ID} (must change password)`
+    );
+  }
+  console.log(
+    "Admin password: configured ADMIN_PASSWORD or the development default. Change it for a real class."
+  );
 }
 
 main()

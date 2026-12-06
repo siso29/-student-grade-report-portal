@@ -133,7 +133,7 @@ model Grade {
   numericGrade   Decimal  @db.Decimal(5, 2)
   letterGrade    String
   gradePoint     Decimal  @db.Decimal(6, 2)
-  status         GradeStatus @default(PUBLISHED)
+  status         GradeStatus @default(DRAFT)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

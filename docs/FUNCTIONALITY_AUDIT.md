@@ -1,3 +1,9 @@
+> **Historical document.** This audit was written before the 2026-12-06
+> cleanup. The PDF/provenance work it describes was reverted, the legacy
+> `/student` and `/staff` routes were removed (they bypassed grade
+> publication), the build and tests pass, and deployment documentation was
+> added. See `README.md` and `docs/DEPLOYMENT.md` for current behavior.
+
 # Student Grade Portal Functionality Audit
 
 Audit date: 2026-12-04

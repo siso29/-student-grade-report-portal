@@ -47,6 +47,26 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false,
+  async redirects() {
+    return [
+      // Old single-page routes kept as redirects so bookmarks still work.
+      // The legacy screens bypassed the draft/publish workflow, so they are
+      // no longer routable.
+      { source: "/student", destination: "/dashboard", permanent: false },
+      {
+        source: "/student/change-password",
+        destination: "/settings/password",
+        permanent: false,
+      },
+      { source: "/staff", destination: "/admin/dashboard", permanent: false },
+      { source: "/login/student", destination: "/login", permanent: false },
+      {
+        source: "/login/staff",
+        destination: "/admin/login",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
