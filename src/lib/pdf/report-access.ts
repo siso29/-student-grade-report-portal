@@ -1,6 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import {
+  parseStudentGradeReportPdf,
+  type ParsedStudentGradeReport,
+} from "@/lib/pdf/grade-report-parser";
 import { resolveSafeReportPath } from "@/lib/pdf/grade-report-splitter";
 import type { PdfManifest, PdfManifestEntry } from "@/lib/pdf/pipeline";
 import {
@@ -276,4 +280,51 @@ export async function resolveStudentReportAccessFromStorage(
       hasReport: true,
     },
   };
+}
+
+export type StudentParsedReportAccessOutcome =
+  | { readonly status: "unauthenticated" }
+  | { readonly status: "password_change_required" }
+  | {
+      readonly status: "unavailable";
+      readonly metadata: StudentReportMetadata;
+    }
+  | { readonly status: "parse_error" }
+  | {
+      readonly status: "available";
+      readonly report: ParsedStudentGradeReport;
+    };
+
+/**
+ * Resolves and extracts structured grades exclusively from the authenticated
+ * student's own single-page PDF in storage.
+ */
+export async function resolveStudentParsedReportFromStorage(
+  student: StudentReportIdentity | null,
+  storage: ReportStorage,
+  parsePdf: (
+    pdfBytes: Uint8Array,
+    expectedStudentId: string
+  ) => Promise<ParsedStudentGradeReport> = parseStudentGradeReportPdf
+): Promise<StudentParsedReportAccessOutcome> {
+  const access = await resolveStudentReportAccessFromStorage(student, storage);
+
+  if (access.status === "unauthenticated") {
+    return { status: "unauthenticated" };
+  }
+
+  if (access.status === "password_change_required") {
+    return { status: "password_change_required" };
+  }
+
+  if (access.status === "unavailable") {
+    return { status: "unavailable", metadata: access.metadata };
+  }
+
+  try {
+    const report = await parsePdf(access.pdfBytes, student!.studentId);
+    return { status: "available", report };
+  } catch {
+    return { status: "parse_error" };
+  }
 }

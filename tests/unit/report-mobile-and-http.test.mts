@@ -119,7 +119,7 @@ test("buildStudentReportHttpResult enforces 401, 403, and 404 with no-store priv
   assert.equal(missing.headers["Cache-Control"], "no-store, private");
 });
 
-test("ReportViewer provides mobile fallback, authenticated Open/Download links, and preserves desktop iframe preview", () => {
+test("ReportViewer renders mobile grade fallback, authenticated Open/Download links, and preserves desktop iframe preview", () => {
   const html = renderToStaticMarkup(
     React.createElement(ReportViewer, {
       studentName: "TEST STUDENT",
@@ -133,9 +133,10 @@ test("ReportViewer provides mobile fallback, authenticated Open/Download links, 
 
   // Mobile fallback and hidden-on-mobile desktop iframe
   assert.match(html, /md:hidden/);
-  assert.match(html, /Mobile PDF preview/);
+  assert.match(html, /Download Original PDF/);
   assert.match(html, /hidden[^"]*md:block/);
   assert.match(html, /<iframe[^>]+src="\/api\/student\/report#view=FitH"/);
+  assert.match(html, />Print<\/button>/);
 
   // Authenticated same-origin Open and Download controls, no external storage URLs
   assert.match(html, /href="\/api\/student\/report"/);

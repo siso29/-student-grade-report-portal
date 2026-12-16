@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 
+import { MobileGradeReport } from "@/components/student/mobile-grade-report";
+
 export interface ReportViewerProps {
   readonly studentName: string;
   readonly studentId: string;
@@ -73,11 +75,11 @@ export function ReportViewer({
         </div>
 
         {hasReport ? (
-          <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+          <div className="hidden flex-wrap items-center gap-2.5 md:flex print:hidden">
             <button
               type="button"
               onClick={handlePrint}
-              className="hidden min-h-10 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 md:inline-flex"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
             >
               Print
             </button>
@@ -102,33 +104,7 @@ export function ReportViewer({
 
       {hasReport ? (
         <>
-          <div className="mt-5 rounded-xl border border-line bg-background p-5 text-center md:hidden">
-            <h3 className="text-base font-semibold text-navy">
-              Mobile PDF preview
-            </h3>
-            <p className="mt-1.5 text-sm leading-6 text-muted">
-              Phone browsers often cannot display PDF files inside this page.
-              Open your report directly or download a copy to view on your
-              device.
-            </p>
-            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-              <a
-                href="/api/student/report"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-              >
-                Open PDF
-              </a>
-              <a
-                href="/api/student/report?download=1"
-                download
-                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
-              >
-                Download PDF
-              </a>
-            </div>
-          </div>
+          <MobileGradeReport />
 
           <div className="mt-5 hidden overflow-hidden rounded-xl border border-line bg-background md:block">
             <iframe

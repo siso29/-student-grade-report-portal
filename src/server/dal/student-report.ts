@@ -3,7 +3,9 @@ import "server-only";
 import {
   getPrivateReportsDir,
   getStudentReportMetadataFromStorage,
+  resolveStudentParsedReportFromStorage,
   resolveStudentReportAccessFromStorage,
+  type StudentParsedReportAccessOutcome,
   type StudentReportAccessOutcome,
   type StudentReportMetadata,
 } from "@/lib/pdf/report-access";
@@ -32,4 +34,16 @@ export async function readCurrentStudentReportPdf(): Promise<StudentReportAccess
     reportsDir: getPrivateReportsDir(),
   });
   return resolveStudentReportAccessFromStorage(student, storage);
+}
+
+/**
+ * Extracts structured academic results strictly for the session-authenticated
+ * student from their own verified 1-page department PDF report.
+ */
+export async function getCurrentStudentGradeReportDetails(): Promise<StudentParsedReportAccessOutcome> {
+  const student = await assertStudent();
+  const storage = createConfiguredReportStorage({
+    reportsDir: getPrivateReportsDir(),
+  });
+  return resolveStudentParsedReportFromStorage(student, storage);
 }
