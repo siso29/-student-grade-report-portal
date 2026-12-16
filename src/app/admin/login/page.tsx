@@ -7,7 +7,7 @@ import { PortalLogo } from "@/components/brand/portal-logo";
 import { getCurrentStaff } from "@/server/dal/auth";
 
 export const metadata: Metadata = {
-  title: "Staff sign in",
+  title: "Admin login",
 };
 
 export const instant = false;
@@ -29,7 +29,7 @@ export default async function StaffLoginPage() {
         >
           <PortalLogo size={56} className="brand-logo" />
         </Link>
-        <h1 className="auth-title">Staff sign in</h1>
+        <h1 className="auth-title">Admin login</h1>
         <CredentialLoginForm
           endpoint="/api/auth/staff/login"
           identifierName="username"

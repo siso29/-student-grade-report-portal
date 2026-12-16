@@ -28,7 +28,7 @@ export default async function Home() {
             Student sign in
           </Link>
           <Link className="button button-secondary" href="/admin/login">
-            Staff sign in
+            Admin login
           </Link>
         </div>
       </section>

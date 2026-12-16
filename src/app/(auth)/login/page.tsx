@@ -32,7 +32,7 @@ export default async function LoginPage() {
         <h1 className="auth-title">Student sign in</h1>
         <LoginForm />
         <Link className="auth-switch" href="/admin/login">
-          Staff sign in
+          Admin login
         </Link>
       </section>
     </main>
