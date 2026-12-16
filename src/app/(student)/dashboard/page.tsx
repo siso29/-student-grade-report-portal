@@ -62,10 +62,9 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <section className="dashboard-welcome student-dashboard-welcome">
         <div>
-          <p className="dashboard-eyebrow">Student workspace</p>
-          <h1>Welcome, {student.fullName}</h1>
+          <h1>{student.fullName}</h1>
           <p className="dashboard-subtitle">
-            Student ID: <span>{student.studentId}</span>
+            <span>{student.studentId}</span>
           </p>
         </div>
         <div className="dashboard-quick-links">
@@ -73,19 +72,13 @@ export default async function DashboardPage() {
             href="/results"
             className="dashboard-quick-link dashboard-quick-link-primary"
           >
-            Full results <span aria-hidden="true">→</span>
+            Grade report
           </Link>
-          <Link
-            href="/profile"
-            className="dashboard-quick-link"
-          >
+          <Link href="/profile" className="dashboard-quick-link">
             Profile
           </Link>
-          <Link
-            href="/settings/password"
-            className="dashboard-quick-link"
-          >
-            Account settings
+          <Link href="/settings/password" className="dashboard-quick-link">
+            Password
           </Link>
         </div>
       </section>
@@ -303,38 +296,6 @@ export default async function DashboardPage() {
         </>
       ) : null}
 
-      <section className="rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-semibold text-navy">Account</h2>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-              Full name
-            </dt>
-            <dd className="mt-1 font-medium text-foreground">
-              {student.fullName}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted">
-              Student ID
-            </dt>
-            <dd className="mt-1 font-medium text-foreground">
-              {student.studentId}
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-4 border-t border-line pt-4 text-xs leading-5 text-muted">
-          You are signed in with a secure server-side session.{" "}
-          <Link
-            href="/settings/password"
-            className="font-semibold text-navy underline underline-offset-2"
-          >
-            Change password
-          </Link>
-          . Sign out from the header when you finish, especially on a shared
-          computer.
-        </p>
-      </section>
     </div>
   );
 }

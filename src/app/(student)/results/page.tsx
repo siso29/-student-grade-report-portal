@@ -216,25 +216,14 @@ export default async function ResultsPage({
         </p>
       </section>
 
-      <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <div>
-          <Link
-            href="/dashboard"
-            className="text-sm font-medium text-navy hover:text-navy-soft"
-          >
-            ← Back to dashboard
-          </Link>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
-            Academic results
-          </h1>
-          <p className="mt-1.5 text-sm text-muted">
-            {student.fullName} · Student ID{" "}
-            <span className="font-medium text-foreground">
-              {student.studentId}
-            </span>
-          </p>
-        </div>
-        <PrintButton />
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link
+          href="/dashboard"
+          className="text-sm font-medium text-navy hover:text-navy-soft"
+        >
+          ← Back
+        </Link>
+        {hasAnyResults ? <PrintButton /> : null}
       </div>
 
       <ReportViewer
@@ -338,10 +327,6 @@ export default async function ResultsPage({
         </div>
       )}
 
-      <p className="text-xs leading-5 text-muted print:mt-4 print:border-t print:border-slate-300 print:pt-2">
-        This portal shows results published for your account. It is not an
-        official transcript. Keep printed copies confidential.
-      </p>
     </div>
   );
 }

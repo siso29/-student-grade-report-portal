@@ -56,16 +56,10 @@ export function ReportViewer({
 
   return (
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-            Personal Grade Report
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-navy">
-            {studentName}
-          </h2>
+          <h2 className="text-xl font-semibold text-navy">{studentName}</h2>
           <p className="mt-1 text-sm text-muted">
-            Student ID:{" "}
             <span className="font-mono font-medium text-foreground">
               {studentId}
             </span>
@@ -98,38 +92,19 @@ export function ReportViewer({
       </div>
 
       {hasReport ? (
-        <div className="mt-5 space-y-3">
-          <div className="overflow-hidden rounded-xl border border-line bg-background">
-            <iframe
-              ref={iframeRef}
-              src="/api/student/report#view=FitH"
-              title={`Grade report for ${studentName} (${studentId})`}
-              className="h-[72vh] min-h-[520px] w-full bg-white"
-            />
-          </div>
-          <p className="text-xs text-muted print:hidden">
-            If the inline preview does not display in your browser, use{" "}
-            <a
-              href="/api/student/report"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-navy underline underline-offset-2"
-            >
-              Open PDF in new tab
-            </a>{" "}
-            or Download PDF above.
-          </p>
+        <div className="mt-5 overflow-hidden rounded-xl border border-line bg-background">
+          <iframe
+            ref={iframeRef}
+            src="/api/student/report#view=FitH"
+            title={`Grade report for ${studentName} (${studentId})`}
+            className="h-[74vh] min-h-[520px] w-full bg-white"
+          />
         </div>
       ) : (
         <div className="mt-5 rounded-xl border border-dashed border-line bg-background px-6 py-10 text-center">
           <h3 className="text-base font-semibold text-navy">
             Grades not yet available.
           </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-            Your department-submitted grade report has not been matched to your
-            account yet. Check back later or contact your class representative
-            if you believe this is an error.
-          </p>
         </div>
       )}
     </section>

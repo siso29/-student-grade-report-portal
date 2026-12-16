@@ -91,12 +91,6 @@ export default async function StudentLayout({
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         {children}
       </main>
-
-      <footer className="border-t border-line bg-surface print:hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted sm:px-6">
-          Software Engineering Student Portal
-        </div>
-      </footer>
     </div>
   );
 }
