@@ -45,10 +45,9 @@ if (!isDevelopment) {
 const reportSecurityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: contentSecurityPolicy.replace(
-      "frame-ancestors 'none'",
-      "frame-ancestors 'self'"
-    ),
+    value: contentSecurityPolicy
+      .replace("object-src 'none'", "object-src 'self'")
+      .replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
   },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
