@@ -253,3 +253,81 @@ test("processGradePdfPipeline aborts before writing files when a page matches mu
     rmSync(workDir, { recursive: true, force: true });
   }
 });
+
+test("processGradePdfPipeline in dryRun mode performs zero DB, PIN, PDF, or manifest writes", async () => {
+  const workDir = mkdtempSync(join(tmpdir(), "pdf-dry-run-"));
+
+  try {
+    const rosterPdfPath = join(
+      workDir,
+      "SE Internship Payment 2019  - Address 1.pdf"
+    );
+    const reportPdfPath = join(workDir, "StudentGradeRepor.pdf");
+    const reportsDir = join(workDir, "reports");
+    const initialPinsCsvPath = join(workDir, "initial-pins.csv");
+
+    writeFileSync(
+      rosterPdfPath,
+      await buildSyntheticPdf([
+        [
+          "SE Internship Payment 2019",
+          "1   ABEL TESFAYE BEKELE        RMD15001   1500",
+          "2   ISAK SHEREFEDIN MOHAMMED   RMD15003   1500",
+        ].join("\n"),
+      ])
+    );
+    writeFileSync(
+      reportPdfPath,
+      await buildSyntheticPdf([
+        "Other Student RMD99999",
+        "Student Name: ABEL TESFAYE BEKELE\nID: RMD15001\nAcademic Year: 2025/2026\nSemester: II",
+      ])
+    );
+
+    const forbiddenStore: PipelineModule.StudentProvisioningStore = {
+      async findStudentsByIds() {
+        throw new Error("dryRun must not query the database store");
+      },
+      async createStudentWithPin() {
+        throw new Error("dryRun must not create student accounts");
+      },
+      async setStudentInitialPin() {
+        throw new Error("dryRun must not set student PINs");
+      },
+    };
+
+    const summary = await processGradePdfPipeline({
+      rosterPdfPath,
+      gradeReportPdfPath: reportPdfPath,
+      reportsDir,
+      initialPinsCsvPath,
+      store: forbiddenStore,
+      generatePin() {
+        throw new Error("dryRun must not generate PINs");
+      },
+      async hashPin() {
+        throw new Error("dryRun must not hash PINs");
+      },
+      dryRun: true,
+    });
+
+    assert.equal(summary.dryRun, true);
+    assert.equal(summary.roster.students.length, 2);
+    assert.equal(summary.matching.matched.length, 1);
+    assert.equal(summary.matching.missing.length, 1);
+    assert.equal(summary.matching.missing[0].studentId, "RMD15003");
+    assert.equal(summary.createdAccounts, 0);
+    assert.equal(summary.credentialedExistingAccounts, 0);
+    assert.equal(summary.preservedExistingAccounts, 0);
+    assert.equal(summary.writtenReportsCount, 0);
+    assert.equal(summary.manifestPath, null);
+    assert.equal(summary.writtenPinsFilePath, null);
+
+    assert.equal(existsSync(reportsDir), false);
+    assert.equal(existsSync(join(reportsDir, "manifest.json")), false);
+    assert.equal(existsSync(join(reportsDir, "RMD15001.pdf")), false);
+    assert.equal(existsSync(initialPinsCsvPath), false);
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+});

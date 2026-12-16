@@ -1,15 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type * as RosterModule from "../../src/lib/pdf/roster";
 
 const require = createRequire(import.meta.url);
 const {
   EXPECTED_CLASS_SIZE,
+  ROSTER_PDF_FILENAMES,
   normalizeStudentId,
   parseRosterCsv,
   parseRosterPages,
+  resolveExistingRosterPdfPath,
 } = require("../../src/lib/pdf/roster.ts") as typeof RosterModule;
 
 test("normalizeStudentId uppercases and strips whitespace", () => {
@@ -76,4 +81,24 @@ test("parseRosterCsv validates headers and extracts students", () => {
   assert.equal(ok.issues.length, 0);
   assert.equal(ok.students.length, 2);
   assert.equal(ok.students[0].studentId, "RMD15003");
+});
+
+test("resolveExistingRosterPdfPath supports the two-space original roster filename", () => {
+  const dir = mkdtempSync(join(tmpdir(), "roster-filename-"));
+
+  try {
+    const twoSpaceName = "SE Internship Payment 2019  - Address 1.pdf";
+    const singleSpaceName = "SE Internship Payment 2019 - Address 1.pdf";
+
+    assert.equal(ROSTER_PDF_FILENAMES[0], twoSpaceName);
+    assert.equal(resolveExistingRosterPdfPath(dir), join(dir, twoSpaceName));
+
+    writeFileSync(join(dir, singleSpaceName), "single");
+    assert.equal(resolveExistingRosterPdfPath(dir), join(dir, singleSpaceName));
+
+    writeFileSync(join(dir, twoSpaceName), "double");
+    assert.equal(resolveExistingRosterPdfPath(dir), join(dir, twoSpaceName));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

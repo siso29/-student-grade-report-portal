@@ -8,8 +8,9 @@ import {
   processGradePdfPipeline,
   type StudentProvisioningStore,
 } from "../src/lib/pdf/pipeline";
+import { resolveExistingRosterPdfPath } from "../src/lib/pdf/roster";
 
-const ROSTER_PDF_RELATIVE = "private-data/SE Internship Payment 2019 - Address 1.pdf";
+const PRIVATE_DATA_DIR_RELATIVE = "private-data";
 const REPORT_PDF_RELATIVE = "private-data/StudentGradeRepor.pdf";
 const REPORTS_DIR_RELATIVE = "private-data/reports";
 const INITIAL_PINS_RELATIVE = "private-data/initial-pins.csv";
@@ -18,7 +19,9 @@ async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const cwd = process.cwd();
 
-  const rosterPdfPath = resolve(cwd, ROSTER_PDF_RELATIVE);
+  const rosterPdfPath = resolveExistingRosterPdfPath(
+    resolve(cwd, PRIVATE_DATA_DIR_RELATIVE)
+  );
   const gradeReportPdfPath = resolve(cwd, REPORT_PDF_RELATIVE);
   const reportsDir = resolve(cwd, REPORTS_DIR_RELATIVE);
   const initialPinsCsvPath = resolve(cwd, INITIAL_PINS_RELATIVE);
