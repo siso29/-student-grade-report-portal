@@ -17,7 +17,6 @@ export function LoginForm() {
       invalidCredentialsMessage="Invalid student ID or PIN/password."
       redirectTo="/dashboard"
       passwordLabel="PIN or Password"
-      passwordHint="Enter your private temporary PIN or personal password (case-sensitive)."
     />
   );
 }

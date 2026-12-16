@@ -14,7 +14,6 @@ export function ProfileForm({ initialFullName }: { initialFullName: string }) {
   const router = useRouter();
   const nameId = useId();
   const errorId = useId();
-  const hintId = useId();
 
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,19 +117,14 @@ export function ProfileForm({ initialFullName }: { initialFullName: string }) {
           maxLength={120}
           disabled={pending}
           aria-invalid={Boolean(fieldError)}
-          aria-describedby={fieldError ? errorId : hintId}
+          aria-describedby={fieldError ? errorId : undefined}
           className="mt-1.5 block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-foreground shadow-sm focus:border-navy disabled:cursor-not-allowed disabled:bg-slate-50"
         />
         {fieldError ? (
           <p id={errorId} className="mt-1.5 text-sm text-danger">
             {fieldError}
           </p>
-        ) : (
-          <p id={hintId} className="mt-1.5 text-xs text-muted">
-            Use the name on your student records. Student ID,
-            grades, and account status cannot be changed here.
-          </p>
-        )}
+        ) : null}
       </div>
 
       <button

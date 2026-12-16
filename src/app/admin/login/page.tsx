@@ -37,7 +37,6 @@ export default async function StaffLoginPage() {
           identifierAutoComplete="username"
           invalidCredentialsMessage="Invalid username or password."
           redirectTo="/admin/dashboard"
-          passwordHint="Staff passwords are case-sensitive."
         />
         <Link className="auth-switch" href="/login">
           Student sign in

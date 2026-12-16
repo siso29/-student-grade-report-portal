@@ -46,7 +46,7 @@ export function CredentialLoginForm({
   identifierAutoComplete = "username",
   invalidCredentialsMessage,
   redirectTo,
-  passwordHint = "Passwords are case-sensitive.",
+  passwordHint,
   passwordLabel = "Password",
   submitLabel = "Sign in",
 }: CredentialLoginFormProps) {
@@ -193,7 +193,11 @@ export function CredentialLoginForm({
             disabled={pending}
             aria-invalid={Boolean(fieldErrors.password)}
             aria-describedby={
-              fieldErrors.password ? passwordErrorId : passwordHintId
+              fieldErrors.password
+                ? passwordErrorId
+                : passwordHint
+                  ? passwordHintId
+                  : undefined
             }
             className="block w-full rounded-lg border border-line bg-white px-3 py-2.5 pr-16 text-sm text-foreground shadow-sm focus:border-navy disabled:cursor-not-allowed disabled:bg-slate-50"
           />
@@ -212,11 +216,11 @@ export function CredentialLoginForm({
           <p id={passwordErrorId} className="mt-1.5 text-sm text-danger">
             {fieldErrors.password}
           </p>
-        ) : (
+        ) : passwordHint ? (
           <p id={passwordHintId} className="mt-1.5 text-xs text-muted">
             {passwordHint}
           </p>
-        )}
+        ) : null}
       </div>
 
       <button

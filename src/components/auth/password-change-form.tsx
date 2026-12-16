@@ -150,13 +150,12 @@ export function PasswordChangeForm() {
           aria-live="polite"
           className="rounded-lg border border-success/30 bg-green-50 px-3 py-2.5 text-sm text-success"
         >
-          Your password has been changed. You are still signed in on this
-          device.{" "}
+          Password updated.{" "}
           <Link
             href="/dashboard"
             className="font-semibold underline underline-offset-2"
           >
-            Back to dashboard
+            View grades
           </Link>
         </div>
       ) : null}
@@ -219,7 +218,7 @@ export function PasswordChangeForm() {
           </p>
         ) : (
           <p id={hintId} className="mt-1.5 text-xs text-muted">
-            At least 8 characters with uppercase, lowercase, and a number.
+            8+ characters with uppercase, lowercase, and a number.
           </p>
         )}
       </div>

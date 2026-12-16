@@ -31,10 +31,6 @@ export default async function LoginPage() {
         </Link>
         <h1 className="auth-title">Student sign in</h1>
         <LoginForm />
-        <p className="auth-note">
-          Sign in with your Student ID and private temporary PIN. You will be
-          asked to set a personal password on your first sign-in.
-        </p>
         <Link className="auth-switch" href="/admin/login">
           Staff sign in
         </Link>
