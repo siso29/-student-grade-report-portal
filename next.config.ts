@@ -42,6 +42,17 @@ if (!isDevelopment) {
   });
 }
 
+const reportSecurityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy.replace(
+      "frame-ancestors 'none'",
+      "frame-ancestors 'self'"
+    ),
+  },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -72,6 +83,10 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/api/student/report",
+        headers: reportSecurityHeaders,
       },
     ];
   },
