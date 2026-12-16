@@ -2,11 +2,12 @@ import "server-only";
 
 import {
   getPrivateReportsDir,
-  getStudentReportMetadata,
-  resolveStudentReportAccess,
+  getStudentReportMetadataFromStorage,
+  resolveStudentReportAccessFromStorage,
   type StudentReportAccessOutcome,
   type StudentReportMetadata,
 } from "@/lib/pdf/report-access";
+import { createConfiguredReportStorage } from "@/lib/pdf/report-storage";
 import { assertStudent } from "@/server/dal/auth";
 
 /**
@@ -15,7 +16,10 @@ import { assertStudent } from "@/server/dal/auth";
  */
 export async function getCurrentStudentReportMetadata(): Promise<StudentReportMetadata> {
   const student = await assertStudent();
-  return getStudentReportMetadata(student, getPrivateReportsDir());
+  const storage = createConfiguredReportStorage({
+    reportsDir: getPrivateReportsDir(),
+  });
+  return getStudentReportMetadataFromStorage(student, storage);
 }
 
 /**
@@ -24,5 +28,8 @@ export async function getCurrentStudentReportMetadata(): Promise<StudentReportMe
  */
 export async function readCurrentStudentReportPdf(): Promise<StudentReportAccessOutcome> {
   const student = await assertStudent();
-  return resolveStudentReportAccess(student, getPrivateReportsDir());
+  const storage = createConfiguredReportStorage({
+    reportsDir: getPrivateReportsDir(),
+  });
+  return resolveStudentReportAccessFromStorage(student, storage);
 }

@@ -3,6 +3,11 @@ import { join } from "node:path";
 
 import { resolveSafeReportPath } from "@/lib/pdf/grade-report-splitter";
 import type { PdfManifest, PdfManifestEntry } from "@/lib/pdf/pipeline";
+import {
+  isValidPdfBytes,
+  parseReportManifestJson,
+  type ReportStorage,
+} from "@/lib/pdf/report-storage";
 import { normalizeStudentId } from "@/lib/pdf/roster";
 
 export interface StudentReportIdentity {
@@ -56,16 +61,7 @@ export function readReportManifest(reportsDir: string): PdfManifest | null {
     return null;
   }
 
-  try {
-    const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as Partial<PdfManifest>;
-    if (!parsed || !Array.isArray(parsed.entries)) {
-      return null;
-    }
-
-    return parsed as PdfManifest;
-  } catch {
-    return null;
-  }
+  return parseReportManifestJson(readFileSync(manifestPath, "utf8"));
 }
 
 function findManifestEntry(
@@ -185,10 +181,85 @@ export function resolveStudentReportAccess(
   }
 
   const pdfBytes = readFileSync(reportPath);
-  if (
-    pdfBytes.length < 5 ||
-    pdfBytes.subarray(0, 5).toString("ascii") !== "%PDF-"
-  ) {
+  if (!isValidPdfBytes(pdfBytes)) {
+    return { status: "unavailable", metadata };
+  }
+
+  return {
+    status: "available",
+    pdfBytes,
+    downloadFilename: buildSafePdfDownloadFilename(
+      student.studentId,
+      metadata.academicYear,
+      metadata.semester
+    ),
+    metadata: {
+      ...metadata,
+      hasReport: true,
+    },
+  };
+}
+
+/**
+ * Storage-abstracted metadata lookup for the authenticated student.
+ * Checks student authorization and password state before touching storage.
+ */
+export async function getStudentReportMetadataFromStorage(
+  student: StudentReportIdentity | null,
+  storage: ReportStorage
+): Promise<StudentReportMetadata> {
+  if (!student || !student.isActive || student.mustChangePassword) {
+    return EMPTY_METADATA;
+  }
+
+  const [manifest, exists] = await Promise.all([
+    storage.readManifest(),
+    storage.reportExists(student.studentId),
+  ]);
+  const entry = findManifestEntry(manifest, student.studentId);
+  const manifestAllows = entry ? entry.hasReport : true;
+
+  return {
+    hasReport: exists && manifestAllows,
+    academicYear: entry?.academicYear ?? null,
+    studyYear: entry?.studyYear ?? null,
+    semester: entry?.semester ?? null,
+  };
+}
+
+/**
+ * Storage-abstracted single-page PDF retrieval for the authenticated student.
+ * Always enforces active session and password-change checks before reading
+ * from storage, and uses only the session student's ID.
+ */
+export async function resolveStudentReportAccessFromStorage(
+  student: StudentReportIdentity | null,
+  storage: ReportStorage
+): Promise<StudentReportAccessOutcome> {
+  if (!student || !student.isActive) {
+    return { status: "unauthenticated" };
+  }
+
+  if (student.mustChangePassword) {
+    return { status: "password_change_required" };
+  }
+
+  const manifest = await storage.readManifest();
+  const entry = findManifestEntry(manifest, student.studentId);
+
+  const metadata: StudentReportMetadata = {
+    hasReport: false,
+    academicYear: entry?.academicYear ?? null,
+    studyYear: entry?.studyYear ?? null,
+    semester: entry?.semester ?? null,
+  };
+
+  if (entry && !entry.hasReport) {
+    return { status: "unavailable", metadata };
+  }
+
+  const pdfBytes = await storage.readReportPdf(student.studentId);
+  if (!pdfBytes || !isValidPdfBytes(pdfBytes)) {
     return { status: "unavailable", metadata };
   }
 

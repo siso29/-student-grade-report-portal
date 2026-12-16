@@ -29,7 +29,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 
     if (outcome.status === "password_change_required") {
       return NextResponse.json(
-        { error: "Change your temporary PIN before viewing grades." },
+        { error: "Change your temporary password before viewing grades." },
         { status: 403, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
