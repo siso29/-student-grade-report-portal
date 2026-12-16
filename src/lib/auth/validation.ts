@@ -186,7 +186,7 @@ export function validateStudentLoginInput(
   return {
     success: true,
     data: {
-      studentId: result.data.identifier,
+      studentId: result.data.identifier.toUpperCase(),
       password: result.data.password,
     },
   };

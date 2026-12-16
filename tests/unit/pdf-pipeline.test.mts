@@ -133,34 +133,31 @@ test("processGradePdfPipeline provisions new students idempotently, extracts 1-p
     assert.equal(first.createdAccounts, 2);
     assert.equal(first.preservedExistingAccounts, 0);
     assert.equal(first.writtenReportsCount, 1);
-    assert.equal(first.writtenPinsFilePath, initialPinsCsvPath);
+    assert.equal(first.writtenPinsFilePath, null);
 
     assert.equal(existsSync(join(reportsDir, "RMD15001.pdf")), true);
     assert.equal(existsSync(join(reportsDir, "RMD15003.pdf")), false);
+    assert.equal(existsSync(initialPinsCsvPath), false);
 
     const extractedDoc = await PDFDocument.load(
       readFileSync(join(reportsDir, "RMD15001.pdf"))
     );
     assert.equal(extractedDoc.getPageCount(), 1);
 
-    const firstPinsCsv = readFileSync(initialPinsCsvPath, "utf8");
-    const abelPinLine = firstPinsCsv
-      .split(/\r?\n/)
-      .find((line) => line.startsWith("RMD15001,"));
-    assert.ok(abelPinLine);
-    const abelPin = abelPinLine.split(",")[2];
     const abelRecord = rows.get("RMD15001");
     assert.ok(abelRecord?.passwordHash);
-    assert.equal(await verifyPassword(abelPin, abelRecord.passwordHash), true);
+    assert.equal(abelRecord.mustChangePassword, true);
+    assert.equal(await verifyPassword("RMD15001", abelRecord.passwordHash), true);
 
     const originalAbelHash = abelRecord.passwordHash;
     const originalIsakHash = rows.get("RMD15003")?.passwordHash;
     assert.ok(originalIsakHash);
+    assert.equal(await verifyPassword("RMD15003", originalIsakHash), true);
 
     // Simulate ABEL having already changed password.
     abelRecord.mustChangePassword = false;
 
-    // Run 2: idempotent re-run must NOT overwrite PINs, hashes, or initial-pins.csv.
+    // Run 2: idempotent re-run must NOT overwrite hashes or mustChangePassword.
     const second = await processGradePdfPipeline({
       rosterPdfPath,
       gradeReportPdfPath: reportPdfPath,
@@ -176,9 +173,8 @@ test("processGradePdfPipeline provisions new students idempotently, extracts 1-p
     assert.equal(rows.get("RMD15001")?.passwordHash, originalAbelHash);
     assert.equal(rows.get("RMD15001")?.mustChangePassword, false);
     assert.equal(rows.get("RMD15003")?.passwordHash, originalIsakHash);
-    assert.equal(readFileSync(initialPinsCsvPath, "utf8"), firstPinsCsv);
 
-    // Run 3: adding 1 new student provisions only that student into a sibling PIN file.
+    // Run 3: adding 1 new student provisions only that student with Student ID temp password.
     const expandedRosterBytes = await buildSyntheticPdf([
       [
         "SE Internship Payment 2019",
@@ -199,14 +195,10 @@ test("processGradePdfPipeline provisions new students idempotently, extracts 1-p
 
     assert.equal(third.createdAccounts, 1);
     assert.equal(third.preservedExistingAccounts, 2);
-    assert.ok(third.writtenPinsFilePath);
-    assert.notEqual(third.writtenPinsFilePath, initialPinsCsvPath);
-    assert.equal(readFileSync(initialPinsCsvPath, "utf8"), firstPinsCsv);
-
-    const newPinsCsv = readFileSync(third.writtenPinsFilePath, "utf8");
-    assert.match(newPinsCsv, /RMD15002,/);
-    assert.doesNotMatch(newPinsCsv, /RMD15001,/);
-    assert.doesNotMatch(newPinsCsv, /RMD15003,/);
+    assert.equal(third.writtenPinsFilePath, null);
+    const betelhemHash = rows.get("RMD15002")?.passwordHash;
+    assert.ok(betelhemHash);
+    assert.equal(await verifyPassword("RMD15002", betelhemHash), true);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

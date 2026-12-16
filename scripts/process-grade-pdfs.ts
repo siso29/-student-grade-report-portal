@@ -116,8 +116,12 @@ async function main() {
         console.log(
           `- Newly generated temporary PINs saved to: ${summary.writtenPinsFilePath}`
         );
+      } else if (summary.createdAccounts > 0 || summary.credentialedExistingAccounts > 0) {
+        console.log(
+          "- New accounts initialized with Student ID as temporary password (mustChangePassword=true)."
+        );
       } else {
-        console.log("- No new PINs generated; existing credentials untouched.");
+        console.log("- Existing credentials untouched.");
       }
     }
   } catch (error) {

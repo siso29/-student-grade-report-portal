@@ -14,15 +14,15 @@ const {
   validateStudentLoginInput,
 } = require("../../src/lib/auth/validation.ts") as typeof ValidationModule;
 
-test("validateStudentLoginInput accepts valid student credentials and trims studentId", () => {
+test("validateStudentLoginInput accepts valid student credentials and trims/uppercases studentId", () => {
   const result = validateStudentLoginInput({
-    studentId: "  STU-2026-001  ",
+    studentId: "  ddu1600669  ",
     password: " MySecret123 ",
   });
 
   assert.equal(result.success, true);
   if (result.success) {
-    assert.equal(result.data.studentId, "STU-2026-001");
+    assert.equal(result.data.studentId, "DDU1600669");
     assert.equal(result.data.password, " MySecret123 ");
   }
 });

@@ -31,6 +31,7 @@ export default async function LoginPage() {
         </Link>
         <h1 className="auth-title">Student sign in</h1>
         <LoginForm />
+        <p className="auth-note">First-time password: your Student ID.</p>
         <Link className="auth-switch" href="/admin/login">
           Admin login
         </Link>

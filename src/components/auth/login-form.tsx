@@ -12,11 +12,11 @@ export function LoginForm() {
       endpoint="/api/auth/student/login"
       identifierName="studentId"
       identifierLabel="Student ID"
-      identifierPlaceholder="e.g. RMD15003"
+      identifierPlaceholder="e.g. DDU1600669"
       identifierAutoComplete="username"
-      invalidCredentialsMessage="Invalid student ID or PIN/password."
+      invalidCredentialsMessage="Invalid student ID or password."
       redirectTo="/dashboard"
-      passwordLabel="PIN or Password"
+      passwordLabel="Password"
     />
   );
 }

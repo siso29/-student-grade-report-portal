@@ -10,11 +10,6 @@ import { basename, join } from "node:path";
 
 import { hashPassword } from "@/lib/auth/crypto";
 import {
-  generateTemporaryPin,
-  writeProtectedInitialPinsCsv,
-  type InitialPinRecord,
-} from "@/lib/auth/pin";
-import {
   extractPdfPagesText,
   type ExtractedPdfPages,
 } from "@/lib/pdf/extract-text";
@@ -182,7 +177,8 @@ export async function processGradePdfPipeline(
 
   const extractPages = options.extractPages ?? extractPdfPagesText;
   const hashPin = options.hashPin ?? hashPassword;
-  const generatePin = options.generatePin ?? generateTemporaryPin;
+  const generatePin =
+    options.generatePin ?? ((studentId: string) => studentId);
   const dryRun = options.dryRun ?? false;
 
   const rosterBytes = readFileSync(options.rosterPdfPath);
@@ -299,7 +295,6 @@ export async function processGradePdfPipeline(
     existingRows.map((row) => [row.studentId.toUpperCase(), row])
   );
 
-  const newlyProvisionedPins: InitialPinRecord[] = [];
   let createdAccounts = 0;
   let credentialedExistingAccounts = 0;
   let preservedExistingAccounts = 0;
@@ -313,8 +308,8 @@ export async function processGradePdfPipeline(
       continue;
     }
 
-    const temporaryPin = generatePin(student.studentId);
-    const passwordHash = await hashPin(temporaryPin);
+    const temporaryPassword = generatePin(student.studentId);
+    const passwordHash = await hashPin(temporaryPassword);
 
     if (existing) {
       await options.store.setStudentInitialPin({
@@ -330,18 +325,7 @@ export async function processGradePdfPipeline(
       });
       createdAccounts += 1;
     }
-
-    newlyProvisionedPins.push({
-      studentId: student.studentId,
-      fullName: student.fullName,
-      temporaryPin,
-    });
   }
-
-  const writtenPinsFilePath = writeProtectedInitialPinsCsv(
-    options.initialPinsCsvPath,
-    newlyProvisionedPins
-  );
 
   return {
     dryRun: false,
@@ -352,6 +336,6 @@ export async function processGradePdfPipeline(
     preservedExistingAccounts,
     writtenReportsCount: extractedPdfBuffers.size,
     manifestPath,
-    writtenPinsFilePath,
+    writtenPinsFilePath: null,
   };
 }
