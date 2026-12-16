@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface PasswordApiResponse {
   ok?: boolean;
+  redirectTo?: string;
   error?: string;
   fieldErrors?: Record<string, string>;
   retryAfterSeconds?: number;
@@ -53,6 +54,7 @@ function validate(
 }
 
 export function PasswordChangeForm() {
+  const router = useRouter();
   const currentId = useId();
   const newId = useId();
   const confirmId = useId();
@@ -116,6 +118,8 @@ export function PasswordChangeForm() {
         setFieldErrors({});
         setSuccess(true);
         form.reset();
+        router.replace(body.redirectTo ?? "/login");
+        router.refresh();
         return;
       }
 
@@ -150,13 +154,7 @@ export function PasswordChangeForm() {
           aria-live="polite"
           className="rounded-lg border border-success/30 bg-green-50 px-3 py-2.5 text-sm text-success"
         >
-          Password updated.{" "}
-          <Link
-            href="/dashboard"
-            className="font-semibold underline underline-offset-2"
-          >
-            View grades
-          </Link>
+          Password updated. Redirecting to sign in…
         </div>
       ) : null}
 

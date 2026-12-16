@@ -16,12 +16,14 @@ export default async function ChangePasswordPage() {
   return (
     <div className="mx-auto max-w-lg space-y-5">
       <div>
-        <Link
-          href="/dashboard"
-          className="text-sm font-medium text-navy hover:text-navy-soft"
-        >
-          ← Back
-        </Link>
+        {!student.mustChangePassword ? (
+          <Link
+            href="/dashboard"
+            className="text-sm font-medium text-navy hover:text-navy-soft"
+          >
+            ← Back
+          </Link>
+        ) : null}
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
           Change password
         </h1>

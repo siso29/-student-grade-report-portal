@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { validateChangePasswordInput } from "@/lib/auth/validation";
-import {
-  createStudentSession,
-  revokeAllStudentSessions,
-} from "@/lib/auth/session";
+import { revokeAllStudentSessions } from "@/lib/auth/session";
 import { assertStudent } from "@/server/dal/auth";
 import { UnauthenticatedError } from "@/server/dal/errors";
 import { changeStudentPassword } from "@/server/services/change-password";
@@ -31,7 +28,7 @@ function errorResponse(
  * Changes the signed-in student's password. The student identity comes only
  * from the server session. Requires the current password, applies same-origin
  * and body-size protections, throttles repeated attempts, and revokes every
- * existing session before issuing a fresh one.
+ * existing session so the student signs in again with their new password.
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const originCheck = checkSameOrigin(request);
@@ -127,13 +124,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     passwordChangeLimiter.reset(limiterKey);
 
-    // Session rotation: invalidate every other session, then issue a fresh
-    // cookie so this browser stays signed in.
+    // Revoke all sessions and clear the cookie so the student signs in with
+    // their new password.
     await revokeAllStudentSessions(student.id);
-    await createStudentSession(student.id);
 
     return NextResponse.json(
-      { ok: true },
+      { ok: true, redirectTo: "/login" },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (error) {
