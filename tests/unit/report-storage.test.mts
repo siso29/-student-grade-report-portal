@@ -18,8 +18,10 @@ const {
   createConfiguredReportStorage,
   createLocalReportStorage,
   createR2ReportStorage,
+  createSupabaseReportStorage,
   parseR2ConfigFromEnv,
   parseReportStorageProvider,
+  parseSupabaseConfigFromEnv,
 } = require("../../src/lib/pdf/report-storage.ts") as typeof ReportStorageModule;
 
 const {
@@ -67,6 +69,10 @@ test("storage provider parser defaults to local and validates explicit values", 
   assert.equal(parseReportStorageProvider({}), "local");
   assert.equal(parseReportStorageProvider({ REPORT_STORAGE_PROVIDER: "local" }), "local");
   assert.equal(parseReportStorageProvider({ REPORT_STORAGE_PROVIDER: " R2 " }), "r2");
+  assert.equal(
+    parseReportStorageProvider({ REPORT_STORAGE_PROVIDER: " Supabase " }),
+    "supabase"
+  );
 
   assert.throws(
     () => parseReportStorageProvider({ REPORT_STORAGE_PROVIDER: "s3-public" }),
@@ -452,7 +458,419 @@ test("local storage and configured factory preserve private-data/reports behavio
         }),
       ReportStorageConfigError
     );
+
+    // Explicit Supabase provider requires Supabase credentials without falling back to local
+    assert.throws(
+      () =>
+        createConfiguredReportStorage({
+          env: { REPORT_STORAGE_PROVIDER: "supabase" },
+          reportsDir,
+        }),
+      ReportStorageConfigError
+    );
+
+    const configuredSupabase = createConfiguredReportStorage({
+      env: {
+        REPORT_STORAGE_PROVIDER: "supabase",
+        SUPABASE_URL: "https://example-project.supabase.co",
+        SUPABASE_SECRET_KEY: "sb_secret_fake_unit_test_key",
+        SUPABASE_STORAGE_BUCKET: "student-grade-reports",
+      },
+      reportsDir,
+    });
+    assert.equal(typeof configuredSupabase.readManifest, "function");
+    assert.equal(typeof configuredSupabase.reportExists, "function");
+    assert.equal(typeof configuredSupabase.readReportPdf, "function");
   } finally {
     rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+test("Supabase config validation rejects missing or insecure env without leaking secrets", () => {
+  const secretKey = "sb_secret_never_leak_this_key_12345";
+
+  assert.throws(
+    () =>
+      parseSupabaseConfigFromEnv({
+        SUPABASE_URL: "https://example-project.supabase.co",
+        SUPABASE_SECRET_KEY: secretKey,
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof ReportStorageConfigError);
+      assert.ok(err.message.includes("SUPABASE_STORAGE_BUCKET"));
+      assert.ok(!err.message.includes(secretKey));
+      return true;
+    }
+  );
+
+  assert.throws(
+    () =>
+      parseSupabaseConfigFromEnv({
+        SUPABASE_URL: `https://user:${secretKey}@example-project.supabase.co`,
+        SUPABASE_SECRET_KEY: secretKey,
+        SUPABASE_STORAGE_BUCKET: "student-grade-reports",
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof ReportStorageConfigError);
+      assert.ok(!err.message.includes(secretKey));
+      return true;
+    }
+  );
+
+  assert.throws(
+    () =>
+      parseSupabaseConfigFromEnv({
+        SUPABASE_URL: "http://example-project.supabase.co",
+        SUPABASE_SECRET_KEY: secretKey,
+        SUPABASE_STORAGE_BUCKET: "student-grade-reports",
+      }),
+    ReportStorageConfigError
+  );
+
+  assert.throws(
+    () =>
+      parseSupabaseConfigFromEnv({
+        SUPABASE_URL: "https://example-project.supabase.co",
+        SUPABASE_SECRET_KEY: `${secretKey} extra`,
+        SUPABASE_STORAGE_BUCKET: "student-grade-reports",
+      }),
+    (err: unknown) => {
+      assert.ok(err instanceof ReportStorageConfigError);
+      assert.ok(!err.message.includes(secretKey));
+      return true;
+    }
+  );
+
+  assert.throws(
+    () =>
+      parseSupabaseConfigFromEnv({
+        SUPABASE_URL: "https://example-project.supabase.co",
+        SUPABASE_SECRET_KEY: secretKey,
+        SUPABASE_STORAGE_BUCKET: "bad/bucket",
+      }),
+    ReportStorageConfigError
+  );
+
+  const valid = parseSupabaseConfigFromEnv({
+    SUPABASE_URL: "https://example-project.supabase.co/storage/v1",
+    SUPABASE_SECRET_KEY: secretKey,
+    SUPABASE_STORAGE_BUCKET: "student-grade-reports",
+  });
+
+  assert.deepEqual(valid, {
+    url: "https://example-project.supabase.co",
+    secretKey,
+    bucketName: "student-grade-reports",
+  });
+});
+
+test("Supabase storage reads manifest, checks existence, enforces object paths, and blocks invalid PDFs", async () => {
+  const samplePdf = Buffer.from("%PDF-1.4\n%supabase-student-report\n");
+  const otherPdf = Buffer.from("%PDF-1.4\n%other-student-report\n");
+  const manifestJson = createFakeManifestJson();
+  const recordedCalls: Array<{
+    bucket: string;
+    op: "download" | "exists";
+    path: string;
+  }> = [];
+
+  const config = {
+    url: "https://example-project.supabase.co",
+    secretKey: "sb_secret_unit_test_key_999",
+    bucketName: "student-grade-reports",
+  };
+
+  const fakeSupabaseClient: ReportStorageModule.SupabaseStorageClientLike = {
+    storage: {
+      from(bucket: string) {
+        return {
+          async download(path: string) {
+            recordedCalls.push({ bucket, op: "download", path });
+
+            if (path === REPORT_MANIFEST_OBJECT_KEY) {
+              return {
+                data: new Blob([manifestJson], { type: "application/json" }),
+                error: null,
+              };
+            }
+
+            if (path === "reports/RMD15001.pdf") {
+              return {
+                data: new Blob([samplePdf], { type: "application/pdf" }),
+                error: null,
+              };
+            }
+
+            if (path === "reports/RMD15002.pdf") {
+              return {
+                data: new Blob([otherPdf], { type: "application/pdf" }),
+                error: null,
+              };
+            }
+
+            if (path === "reports/DDU1600888.pdf") {
+              return {
+                data: new Blob(["<html>Not a PDF</html>"], { type: "text/html" }),
+                error: null,
+              };
+            }
+
+            return {
+              data: null,
+              error: {
+                name: "StorageApiError",
+                status: 400,
+                statusCode: "404",
+                code: "NoSuchKey",
+                message: "Object not found",
+              },
+            };
+          },
+
+          async exists(path: string) {
+            recordedCalls.push({ bucket, op: "exists", path });
+
+            if (path === "reports/RMD15001.pdf") {
+              return { data: true, error: null };
+            }
+
+            return {
+              data: false,
+              error: {
+                name: "StorageApiError",
+                status: 404,
+                statusCode: "404",
+                code: "NoSuchKey",
+                message: "Object not found",
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+
+  const storage = createSupabaseReportStorage(config, fakeSupabaseClient);
+
+  // Authenticated student receives only their own PDF and no URLs/secrets
+  const outcome = await resolveStudentReportAccessFromStorage(
+    { studentId: "rmd15001", mustChangePassword: false, isActive: true },
+    storage
+  );
+  assert.equal(outcome.status, "available");
+  if (outcome.status === "available") {
+    assert.deepEqual(Buffer.from(outcome.pdfBytes), samplePdf);
+    assert.equal(
+      outcome.downloadFilename,
+      "RMD15001-grade-report-2025-2026-sem-I.pdf"
+    );
+
+    const serialized = JSON.stringify({
+      downloadFilename: outcome.downloadFilename,
+      metadata: outcome.metadata,
+    });
+    assert.ok(!serialized.includes("supabase.co"));
+    assert.ok(!serialized.includes(config.bucketName));
+    assert.ok(!serialized.includes(config.secretKey));
+    assert.ok(!serialized.includes("http://") && !serialized.includes("https://"));
+  }
+
+  // Only RMD15001's path and manifest were fetched; RMD15002 was never accessed
+  assert.deepEqual(recordedCalls, [
+    {
+      bucket: "student-grade-reports",
+      op: "download",
+      path: "reports/manifest.json",
+    },
+    {
+      bucket: "student-grade-reports",
+      op: "download",
+      path: "reports/RMD15001.pdf",
+    },
+  ]);
+
+  // Metadata check uses exists() on the authenticated student's object path
+  const meta = await getStudentReportMetadataFromStorage(
+    { studentId: "RMD15001", mustChangePassword: false, isActive: true },
+    storage
+  );
+  assert.deepEqual(meta, {
+    hasReport: true,
+    academicYear: "2025/2026",
+    studyYear: 3,
+    semester: "I",
+  });
+  assert.equal(await storage.reportExists("RMD15003"), false);
+
+  // Missing report (RMD15003) returns unavailable (-> 404 in route)
+  const missingOutcome = await resolveStudentReportAccessFromStorage(
+    { studentId: "RMD15003", mustChangePassword: false, isActive: true },
+    storage
+  );
+  assert.equal(missingOutcome.status, "unavailable");
+
+  // Missing object not listed in manifest also returns unavailable
+  const notFoundOutcome = await resolveStudentReportAccessFromStorage(
+    { studentId: "DDU1600999", mustChangePassword: false, isActive: true },
+    storage
+  );
+  assert.equal(notFoundOutcome.status, "unavailable");
+
+  // Invalid non-%PDF- content returns unavailable
+  const invalidPdfOutcome = await resolveStudentReportAccessFromStorage(
+    { studentId: "DDU1600888", mustChangePassword: false, isActive: true },
+    storage
+  );
+  assert.equal(invalidPdfOutcome.status, "unavailable");
+
+  // Traversal / invalid student IDs never call Supabase download/exists
+  const callsBeforeTraversal = recordedCalls.length;
+  for (const invalidId of [
+    "",
+    "../RMD15001",
+    "..\\RMD15001",
+    "reports/RMD15001",
+    "RMD15001/../../manifest",
+    "RMD$15001",
+  ]) {
+    assert.equal(await storage.reportExists(invalidId), false);
+    assert.equal(await storage.readReportPdf(invalidId), null);
+    const tampered = await resolveStudentReportAccessFromStorage(
+      { studentId: invalidId, mustChangePassword: false, isActive: true },
+      storage
+    );
+    assert.equal(tampered.status, "unavailable");
+  }
+  const callsAfterTraversal = recordedCalls
+    .slice(callsBeforeTraversal)
+    .filter((entry) => entry.path !== REPORT_MANIFEST_OBJECT_KEY);
+  assert.equal(callsAfterTraversal.length, 0);
+});
+
+test("Supabase storage handles missing manifest and rejects unauthorized access without storage calls", async () => {
+  const samplePdf = Buffer.from("%PDF-1.4\n%no-manifest-pdf\n");
+  let remoteCalls = 0;
+
+  const missingManifestStorage = createSupabaseReportStorage(
+    {
+      url: "https://example-project.supabase.co",
+      secretKey: "sb_secret_unit_test_key_999",
+      bucketName: "student-grade-reports",
+    },
+    {
+      storage: {
+        from() {
+          return {
+            async download(path: string) {
+              remoteCalls += 1;
+              if (path === REPORT_MANIFEST_OBJECT_KEY) {
+                return {
+                  data: null,
+                  error: {
+                    status: 400,
+                    error: "not_found",
+                    message: "Object not found",
+                  },
+                };
+              }
+              return {
+                data: new Blob([samplePdf], { type: "application/pdf" }),
+                error: null,
+              };
+            },
+            async exists() {
+              remoteCalls += 1;
+              return { data: true, error: null };
+            },
+          };
+        },
+      },
+    }
+  );
+
+  // Unauthenticated, inactive, and password-change-pending students never hit Supabase
+  assert.equal(
+    (await resolveStudentReportAccessFromStorage(null, missingManifestStorage)).status,
+    "unauthenticated"
+  );
+  assert.equal(
+    (
+      await resolveStudentReportAccessFromStorage(
+        { studentId: "RMD15001", mustChangePassword: false, isActive: false },
+        missingManifestStorage
+      )
+    ).status,
+    "unauthenticated"
+  );
+  assert.equal(
+    (
+      await resolveStudentReportAccessFromStorage(
+        { studentId: "RMD15001", mustChangePassword: true, isActive: true },
+        missingManifestStorage
+      )
+    ).status,
+    "password_change_required"
+  );
+  assert.equal(remoteCalls, 0);
+
+  // Missing manifest returns null and still serves valid student PDFs with null term metadata
+  assert.equal(await missingManifestStorage.readManifest(), null);
+  const outcome = await resolveStudentReportAccessFromStorage(
+    { studentId: "RMD15001", mustChangePassword: false, isActive: true },
+    missingManifestStorage
+  );
+  assert.equal(outcome.status, "available");
+  if (outcome.status === "available") {
+    assert.deepEqual(Buffer.from(outcome.pdfBytes), samplePdf);
+    assert.equal(outcome.metadata.academicYear, null);
+    assert.equal(outcome.metadata.studyYear, null);
+    assert.equal(outcome.metadata.semester, null);
+    assert.equal(outcome.downloadFilename, "RMD15001-grade-report.pdf");
+  }
+});
+
+test("Supabase API failures are sanitized and never leak secret key, URL, or bucket name", async () => {
+  const config = {
+    url: "https://sensitive-project.supabase.co",
+    secretKey: "sb_secret_sensitive_token_789",
+    bucketName: "sensitive-student-grade-reports",
+  };
+
+  const failingStorage = createSupabaseReportStorage(config, {
+    storage: {
+      from() {
+        return {
+          async download() {
+            return {
+              data: null,
+              error: {
+                status: 403,
+                code: "InvalidJWT",
+                message: `Forbidden for url=${config.url} key=${config.secretKey} bucket=${config.bucketName}`,
+              },
+            };
+          },
+          async exists() {
+            throw new Error(
+              `Network failure talking to ${config.url} with ${config.secretKey} on ${config.bucketName}`
+            );
+          },
+        };
+      },
+    },
+  });
+
+  for (const op of [
+    () => failingStorage.readManifest(),
+    () => failingStorage.reportExists("RMD15001"),
+    () => failingStorage.readReportPdf("RMD15001"),
+  ]) {
+    await assert.rejects(op, (err: unknown) => {
+      assert.ok(err instanceof ReportStorageError);
+      assert.ok(!err.message.includes(config.secretKey));
+      assert.ok(!err.message.includes(config.url));
+      assert.ok(!err.message.includes(config.bucketName));
+      return true;
+    });
   }
 });

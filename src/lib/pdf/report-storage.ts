@@ -5,13 +5,14 @@ import {
   HeadObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { createClient } from "@supabase/supabase-js";
 
 import { STUDENT_ID_PATTERN } from "@/lib/admin/student-validation";
 import { resolveSafeReportPath } from "@/lib/pdf/grade-report-splitter";
 import type { PdfManifest } from "@/lib/pdf/pipeline";
 import { normalizeStudentId } from "@/lib/pdf/roster";
 
-export type ReportStorageProvider = "local" | "r2";
+export type ReportStorageProvider = "local" | "r2" | "supabase";
 
 export interface R2StorageConfig {
   readonly endpoint: string;
@@ -20,8 +21,31 @@ export interface R2StorageConfig {
   readonly bucketName: string;
 }
 
+export interface SupabaseStorageConfig {
+  readonly url: string;
+  readonly secretKey: string;
+  readonly bucketName: string;
+}
+
 export interface S3LikeClient {
   send(command: unknown): Promise<unknown>;
+}
+
+export interface SupabaseStorageBucketLike {
+  download(path: string): Promise<{
+    data: Blob | Uint8Array | null;
+    error: unknown;
+  }>;
+  exists(path: string): Promise<{
+    data: boolean;
+    error: unknown;
+  }>;
+}
+
+export interface SupabaseStorageClientLike {
+  storage: {
+    from(bucket: string): SupabaseStorageBucketLike;
+  };
 }
 
 export interface ReportStorage {
@@ -92,7 +116,7 @@ export function buildSafeReportObjectKey(studentId: string): string {
 }
 
 /**
- * Reads the explicit storage provider setting (`"local"` or `"r2"`).
+ * Reads the explicit storage provider setting (`"local"`, `"r2"`, or `"supabase"`).
  * Defaults to `"local"` only when `REPORT_STORAGE_PROVIDER` is unset.
  */
 export function parseReportStorageProvider(
@@ -103,13 +127,73 @@ export function parseReportStorageProvider(
     return "local";
   }
 
-  if (raw === "local" || raw === "r2") {
+  if (raw === "local" || raw === "r2" || raw === "supabase") {
     return raw;
   }
 
   throw new ReportStorageConfigError(
-    "Invalid REPORT_STORAGE_PROVIDER. Expected 'local' or 'r2'."
+    "Invalid REPORT_STORAGE_PROVIDER. Expected 'local', 'r2', or 'supabase'."
   );
+}
+
+/**
+ * Validates server-only Supabase Storage configuration from environment variables.
+ * Never includes secret values in thrown errors.
+ */
+export function parseSupabaseConfigFromEnv(
+  env: Record<string, string | undefined> = process.env
+): SupabaseStorageConfig {
+  const urlRaw = env.SUPABASE_URL?.trim() ?? "";
+  const secretKey = env.SUPABASE_SECRET_KEY?.trim() ?? "";
+  const bucketName = env.SUPABASE_STORAGE_BUCKET?.trim() ?? "";
+
+  const missing: string[] = [];
+  if (!urlRaw) missing.push("SUPABASE_URL");
+  if (!secretKey) missing.push("SUPABASE_SECRET_KEY");
+  if (!bucketName) missing.push("SUPABASE_STORAGE_BUCKET");
+
+  if (missing.length > 0) {
+    throw new ReportStorageConfigError(
+      `Missing required Supabase storage configuration: ${missing.join(", ")}.`
+    );
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(urlRaw);
+  } catch {
+    throw new ReportStorageConfigError(
+      "SUPABASE_URL must be a valid https:// URL."
+    );
+  }
+
+  if (
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.username.length > 0 ||
+    parsedUrl.password.length > 0
+  ) {
+    throw new ReportStorageConfigError(
+      "SUPABASE_URL must be an https:// URL without embedded credentials."
+    );
+  }
+
+  if (/\s/.test(secretKey)) {
+    throw new ReportStorageConfigError(
+      "SUPABASE_SECRET_KEY must not contain whitespace."
+    );
+  }
+
+  if (/[\s/]/.test(bucketName)) {
+    throw new ReportStorageConfigError(
+      "SUPABASE_STORAGE_BUCKET must not contain whitespace or slashes."
+    );
+  }
+
+  return {
+    url: parsedUrl.origin,
+    secretKey,
+    bucketName,
+  };
 }
 
 /**
@@ -381,6 +465,174 @@ export function createR2ReportStorage(
   };
 }
 
+function isSupabaseObjectNotFoundError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const record = error as {
+    name?: unknown;
+    code?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+    message?: unknown;
+    error?: unknown;
+  };
+
+  if (
+    record.code === "NoSuchKey" ||
+    record.name === "NoSuchKey" ||
+    record.status === 404 ||
+    record.statusCode === "404" ||
+    record.statusCode === 404
+  ) {
+    return true;
+  }
+
+  // Older Supabase Storage API responses occasionally surface missing objects as HTTP 400 + not_found.
+  if (record.status === 400 || record.statusCode === "400" || record.statusCode === 400) {
+    const marker = `${String(record.error ?? "")} ${String(record.message ?? "")}`;
+    return /\bnot_found\b|object not found|no such key/i.test(marker);
+  }
+
+  return false;
+}
+
+async function readSupabaseDownloadBytes(
+  data: Blob | Uint8Array | null | undefined
+): Promise<Uint8Array | null> {
+  if (!data) {
+    return null;
+  }
+
+  if (data instanceof Uint8Array) {
+    return data;
+  }
+
+  if (typeof (data as Blob).arrayBuffer === "function") {
+    return new Uint8Array(await (data as Blob).arrayBuffer());
+  }
+
+  return null;
+}
+
+/**
+ * Private Supabase Storage adapter using the official Supabase JS SDK.
+ * Never returns public/signed URLs or exposes project credentials.
+ */
+export function createSupabaseReportStorage(
+  config: SupabaseStorageConfig,
+  client?: SupabaseStorageClientLike
+): ReportStorage {
+  const supabase: SupabaseStorageClientLike =
+    client ??
+    (createClient(config.url, config.secretKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    }) as unknown as SupabaseStorageClientLike);
+
+  const bucket = supabase.storage.from(config.bucketName);
+
+  return {
+    async readManifest(): Promise<PdfManifest | null> {
+      try {
+        const { data, error } = await bucket.download(REPORT_MANIFEST_OBJECT_KEY);
+        if (error) {
+          if (isSupabaseObjectNotFoundError(error)) {
+            return null;
+          }
+          throw new ReportStorageError(
+            "Unable to read report manifest from storage."
+          );
+        }
+
+        const bytes = await readSupabaseDownloadBytes(data);
+        if (!bytes) {
+          return null;
+        }
+
+        return parseReportManifestJson(new TextDecoder().decode(bytes));
+      } catch (error) {
+        if (error instanceof ReportStorageError) {
+          throw error;
+        }
+        if (isSupabaseObjectNotFoundError(error)) {
+          return null;
+        }
+        throw new ReportStorageError(
+          "Unable to read report manifest from storage."
+        );
+      }
+    },
+
+    async reportExists(studentId: string): Promise<boolean> {
+      let key: string;
+      try {
+        key = buildSafeReportObjectKey(studentId);
+      } catch {
+        return false;
+      }
+
+      try {
+        const { data, error } = await bucket.exists(key);
+        if (error) {
+          if (isSupabaseObjectNotFoundError(error)) {
+            return false;
+          }
+          throw new ReportStorageError("Unable to check report availability.");
+        }
+
+        return Boolean(data);
+      } catch (error) {
+        if (error instanceof ReportStorageError) {
+          throw error;
+        }
+        if (isSupabaseObjectNotFoundError(error)) {
+          return false;
+        }
+        throw new ReportStorageError("Unable to check report availability.");
+      }
+    },
+
+    async readReportPdf(studentId: string): Promise<Uint8Array | null> {
+      let key: string;
+      try {
+        key = buildSafeReportObjectKey(studentId);
+      } catch {
+        return null;
+      }
+
+      try {
+        const { data, error } = await bucket.download(key);
+        if (error) {
+          if (isSupabaseObjectNotFoundError(error)) {
+            return null;
+          }
+          throw new ReportStorageError("Unable to retrieve report from storage.");
+        }
+
+        const bytes = await readSupabaseDownloadBytes(data);
+        if (!bytes || !isValidPdfBytes(bytes)) {
+          return null;
+        }
+
+        return bytes;
+      } catch (error) {
+        if (error instanceof ReportStorageError) {
+          throw error;
+        }
+        if (isSupabaseObjectNotFoundError(error)) {
+          return null;
+        }
+        throw new ReportStorageError("Unable to retrieve report from storage.");
+      }
+    },
+  };
+}
+
 /**
  * Instantiates the explicitly configured report storage adapter.
  */
@@ -390,6 +642,10 @@ export function createConfiguredReportStorage(options?: {
 }): ReportStorage {
   const env = options?.env ?? process.env;
   const provider = parseReportStorageProvider(env);
+
+  if (provider === "supabase") {
+    return createSupabaseReportStorage(parseSupabaseConfigFromEnv(env));
+  }
 
   if (provider === "r2") {
     return createR2ReportStorage(parseR2ConfigFromEnv(env));
