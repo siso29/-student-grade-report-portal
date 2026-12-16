@@ -4,6 +4,11 @@ import { resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/crypto";
+import {
+  generateTemporaryPin,
+  writeProtectedInitialPinsCsv,
+  type InitialPinRecord,
+} from "../src/lib/auth/pin";
 
 const connectionString =
   process.env.DATABASE_URL ??
@@ -49,10 +54,10 @@ function parseCsvLine(line: string): string[] {
 /**
  * Imports the private class roster from private-data/student-roster.csv.
  *
- * New students receive their student ID as a temporary password and must
- * change it. Existing students keep their password unless
- * RESET_ROSTER_PASSWORDS=true is set, so re-running the seed to add students
- * does not log the whole class out.
+ * New students receive a unique random temporary PIN (never their student ID)
+ * and must change it on first sign-in. Existing students with credentials keep
+ * their password and account unchanged unless RESET_ROSTER_PASSWORDS=true is
+ * explicitly set.
  */
 async function importPrivateRoster(): Promise<number> {
   const rosterPath = resolve(process.cwd(), "private-data/student-roster.csv");
@@ -81,36 +86,58 @@ async function importPrivateRoster(): Promise<number> {
   const resetPasswords = process.env.RESET_ROSTER_PASSWORDS === "true";
   const existing = await prisma.student.findMany({
     where: { studentId: { in: rows.map((row) => row.studentId) } },
-    select: { studentId: true },
+    select: { id: true, studentId: true, passwordHash: true },
   });
-  const existingIds = new Set(existing.map((row) => row.studentId));
+  const existingById = new Map(existing.map((row) => [row.studentId, row]));
+  const newlyProvisionedPins: InitialPinRecord[] = [];
 
   for (const row of rows) {
-    if (existingIds.has(row.studentId)) {
+    const current = existingById.get(row.studentId);
+
+    if (current) {
+      const needsPin = resetPasswords || !current.passwordHash;
+      if (!needsPin) {
+        continue;
+      }
+
+      const temporaryPin = generateTemporaryPin(row.studentId);
       await prisma.student.update({
-        where: { studentId: row.studentId },
+        where: { id: current.id },
         data: {
-          fullName: row.fullName,
-          isActive: true,
-          ...(resetPasswords
-            ? {
-                passwordHash: await hashPassword(row.studentId),
-                mustChangePassword: true,
-              }
-            : {}),
+          passwordHash: await hashPassword(temporaryPin),
+          mustChangePassword: true,
         },
+      });
+      newlyProvisionedPins.push({
+        studentId: row.studentId,
+        fullName: row.fullName,
+        temporaryPin,
       });
       continue;
     }
 
+    const temporaryPin = generateTemporaryPin(row.studentId);
     await prisma.student.create({
       data: {
         studentId: row.studentId,
         fullName: row.fullName,
-        passwordHash: await hashPassword(row.studentId),
+        passwordHash: await hashPassword(temporaryPin),
         mustChangePassword: true,
       },
     });
+    newlyProvisionedPins.push({
+      studentId: row.studentId,
+      fullName: row.fullName,
+      temporaryPin,
+    });
+  }
+
+  const pinsPath = writeProtectedInitialPinsCsv(
+    resolve(process.cwd(), "private-data/initial-pins.csv"),
+    newlyProvisionedPins
+  );
+  if (pinsPath) {
+    console.log(`Saved newly generated temporary PINs to ${pinsPath}.`);
   }
 
   return rows.length;
