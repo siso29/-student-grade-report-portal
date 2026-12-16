@@ -265,3 +265,32 @@ test("MobileGradeReport renders responsive grade table, summary, remarks, and Do
   assert.ok(!html.includes("supabase"));
   assert.ok(!html.includes("r2.cloudflarestorage"));
 });
+
+test("extractPdfPagesText lazily installs a DOMMatrix fallback when globalThis.DOMMatrix is absent", async () => {
+  const { PDFDocument } = require("pdf-lib") as typeof import("pdf-lib");
+  const { extractPdfPagesText } = require(
+    "../../src/lib/pdf/extract-text.ts"
+  ) as typeof import("../../src/lib/pdf/extract-text");
+
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([400, 300]);
+  page.drawText("Grade Report Sample", { x: 40, y: 200 });
+  const pdfBytes = await doc.save();
+
+  const g = globalThis as { DOMMatrix?: unknown };
+  const originalDomMatrix = g.DOMMatrix;
+  delete g.DOMMatrix;
+
+  try {
+    const extracted = await extractPdfPagesText(pdfBytes);
+    assert.equal(extracted.totalPages, 1);
+    assert.match(extracted.pages[0]?.text ?? "", /Grade Report Sample/);
+    assert.equal(typeof g.DOMMatrix, "function");
+  } finally {
+    if (originalDomMatrix === undefined) {
+      delete g.DOMMatrix;
+    } else {
+      g.DOMMatrix = originalDomMatrix;
+    }
+  }
+});

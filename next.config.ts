@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false,
+  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
   async redirects() {
     return [
       // Old single-page routes kept as redirects so bookmarks still work.
