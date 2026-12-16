@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 import { UnauthenticatedError } from "@/server/dal/errors";
 import { readCurrentStudentReportPdf } from "@/server/dal/student-report";
@@ -15,6 +15,8 @@ const PRIVATE_NO_STORE_HEADERS = {
  * derived strictly from the server-side StudentSession cookie.
  */
 export async function GET(request: Request): Promise<NextResponse> {
+  await connection();
+
   try {
     const outcome = await readCurrentStudentReportPdf();
 
