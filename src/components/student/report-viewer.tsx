@@ -77,13 +77,13 @@ export function ReportViewer({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-navy bg-white px-4 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
             >
               Print
             </button>
             <a
               href="/api/student/report?download=1"
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-navy shadow-sm transition-colors hover:bg-amber-400"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
             >
               Download PDF
             </a>

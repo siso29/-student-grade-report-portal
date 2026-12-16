@@ -73,13 +73,13 @@ export default async function ProfilePage() {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/settings/password"
-          className="inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white"
+          className="inline-flex rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
         >
           Change password
         </Link>
         <Link
           href="/results"
-          className="inline-flex rounded-md border border-line px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-background"
+          className="inline-flex rounded-md border border-blue-600 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-600 hover:text-white"
         >
           Grade report
         </Link>

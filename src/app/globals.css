@@ -4,15 +4,10 @@
  * Software Engineering Student Portal theme tokens.
  *
  * Palette:
- * - Navy       #142B4A : primary brand, headings, primary buttons, body text
+ * - Navy       #142B4A : primary brand, headings, body text
+ * - Blue       #2563EB / #1D4ED8 : primary buttons and accents
  * - White      #FFFFFF : cards and surfaces
- * - Background #F5F7FA : light application background
- * - Accent     #F59E0B : orange accent, highlights, and primary emphasis
- *
- * Contrast targets:
- * - navy on white / #F5F7FA  → AAA body text
- * - muted on white / #F5F7FA → AA body text
- * - accent (#F59E0B) pairs with dark navy (#142B4A) text or dark backgrounds
+ * - Background #EAF2FF : light blue application background
  */
 
 /* The portal is light-theme only for now. Class-based dark variants stay
@@ -22,16 +17,16 @@
 :root {
   color-scheme: light;
 
-  --background: #f5f7fa;
+  --background: #eaf2ff;
   --foreground: #142b4a;
   --surface: #ffffff;
   --navy: #142b4a;
-  --navy-soft: #1e3e68;
-  --accent: #f59e0b;
-  --muted: #55657d;
-  --border: #dce4ef;
-  --primary: var(--navy);
-  --primary-dark: var(--navy-soft);
+  --navy-soft: #1d4ed8;
+  --accent: #2563eb;
+  --muted: #4b6180;
+  --border: #c9dbf2;
+  --primary: #1d4ed8;
+  --primary-dark: #1e40af;
   --danger: #b42318;
   --success: #067647;
 }
@@ -74,7 +69,7 @@ body {
 }
 
 ::selection {
-  background-color: var(--accent);
+  background-color: #bfdbfe;
   color: var(--navy);
 }
 
@@ -133,9 +128,9 @@ button, input, select { font: inherit; }
   place-items: center;
   padding: 24px clamp(20px, 5vw, 72px);
   background:
-    radial-gradient(ellipse at 78% 16%, rgba(245, 158, 11, 0.14), transparent 32%),
-    radial-gradient(ellipse at 12% 84%, rgba(255, 255, 255, 0.06), transparent 34%),
-    linear-gradient(135deg, #0d1d33 0%, #142b4a 55%, #0f223b 100%);
+    radial-gradient(ellipse at 78% 16%, rgba(59, 130, 246, 0.28), transparent 36%),
+    radial-gradient(ellipse at 12% 84%, rgba(96, 165, 250, 0.16), transparent 38%),
+    linear-gradient(135deg, #0e2447 0%, #153b75 55%, #1d4ed8 100%);
   color: #ffffff;
 }
 
@@ -200,7 +195,7 @@ button, input, select { font: inherit; }
 
 .login-launcher h1 span {
   display: block;
-  color: var(--accent);
+  color: #93c5fd;
 }
 
 .landing-actions {
@@ -221,25 +216,25 @@ button, input, select { font: inherit; }
 }
 
 .landing .button-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #142b4a;
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .landing .button-primary:hover {
-  border-color: #fbbf24;
-  background: #fbbf24;
+  border-color: #1d4ed8;
+  background: #1d4ed8;
 }
 
 .landing .button-secondary {
-  border-color: rgba(255,255,255,.22);
-  background: rgba(255,255,255,.04);
-  color: #f8fbff;
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(37, 99, 235, 0.24);
+  color: #ffffff;
 }
 
 .landing .button-secondary:hover {
-  border-color: rgba(255,255,255,.45);
-  background: rgba(255,255,255,.1);
+  border-color: #93c5fd;
+  background: rgba(37, 99, 235, 0.42);
 }
 
 .auth-page {
@@ -248,8 +243,8 @@ button, input, select { font: inherit; }
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 78% 18%, rgba(245, 158, 11, 0.11), transparent 30%),
-    linear-gradient(135deg, #0d1d33 0%, #142b4a 55%, #0f223b 100%);
+    radial-gradient(ellipse at 78% 18%, rgba(59, 130, 246, 0.26), transparent 34%),
+    linear-gradient(135deg, #0e2447 0%, #153b75 55%, #1d4ed8 100%);
 }
 
 .auth-page .auth-panel-compact {
@@ -304,11 +299,11 @@ button, input, select { font: inherit; }
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  border: 1px solid rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.12);
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 92% 10%, rgba(245, 158, 11, 0.16), transparent 34%),
-    linear-gradient(120deg, #142b4a, #1d3c66);
+    radial-gradient(ellipse at 92% 10%, rgba(96, 165, 250, 0.26), transparent 36%),
+    linear-gradient(120deg, #142b4a, #1d4ed8);
   padding: clamp(22px, 4vw, 34px);
   color: #f8fbff;
   box-shadow: 0 20px 46px rgba(20,43,74,.14);
@@ -316,8 +311,8 @@ button, input, select { font: inherit; }
 
 .admin-dashboard-welcome {
   background:
-    radial-gradient(ellipse at 92% 10%, rgba(245, 158, 11, 0.15), transparent 34%),
-    linear-gradient(120deg, #142b4a, #23436e);
+    radial-gradient(ellipse at 92% 10%, rgba(96, 165, 250, 0.24), transparent 36%),
+    linear-gradient(120deg, #142b4a, #1e40af);
 }
 
 .dashboard-eyebrow {
@@ -372,11 +367,11 @@ button, input, select { font: inherit; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px solid rgba(255,255,255,.2);
+  border: 1px solid rgba(191, 219, 254, 0.45);
   border-radius: 11px;
-  background: rgba(255,255,255,.045);
+  background: rgba(37, 99, 235, 0.26);
   padding: 9px 13px;
-  color: #f8fbff;
+  color: #ffffff;
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -385,19 +380,19 @@ button, input, select { font: inherit; }
 
 .dashboard-quick-link:hover {
   transform: translateY(-1px);
-  border-color: rgba(255,255,255,.4);
-  background: rgba(255,255,255,.1);
+  border-color: #bfdbfe;
+  background: rgba(37, 99, 235, 0.44);
 }
 
 .dashboard-quick-link-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #142b4a;
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .dashboard-quick-link-primary:hover {
-  border-color: #fbbf24;
-  background: #fbbf24;
+  border-color: #1d4ed8;
+  background: #1d4ed8;
 }
 
 .dashboard-card {
@@ -455,7 +450,8 @@ h2 { margin-bottom: 0; font-size: 24px; }
 .button:disabled { opacity: .55; cursor: wait; }
 .button-primary { background: var(--primary); color: white; }
 .button-primary:hover { background: var(--primary-dark); }
-.button-secondary { border-color: var(--border); background: white; color: var(--foreground); }
+.button-secondary { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+.button-secondary:hover { background: #dbeafe; }
 .button-danger { border-color: #fecdca; background: #fff; color: var(--danger); }
 
 .auth-layout {
