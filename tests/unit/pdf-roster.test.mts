@@ -6,16 +6,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type * as RosterModule from "../../src/lib/pdf/roster";
+import type * as RosterFileModule from "../../src/lib/pdf/roster-file";
 
 const require = createRequire(import.meta.url);
 const {
   EXPECTED_CLASS_SIZE,
-  ROSTER_PDF_FILENAMES,
   normalizeStudentId,
   parseRosterCsv,
   parseRosterPages,
-  resolveExistingRosterPdfPath,
 } = require("../../src/lib/pdf/roster.ts") as typeof RosterModule;
+const {
+  ROSTER_PDF_FILENAMES,
+  resolveExistingRosterPdfPath,
+} = require("../../src/lib/pdf/roster-file.ts") as typeof RosterFileModule;
 
 test("normalizeStudentId uppercases and strips whitespace", () => {
   assert.equal(normalizeStudentId("  rmd 15003 "), "RMD15003");

@@ -8,7 +8,7 @@ import {
   processGradePdfPipeline,
   type StudentProvisioningStore,
 } from "../src/lib/pdf/pipeline";
-import { resolveExistingRosterPdfPath } from "../src/lib/pdf/roster";
+import { resolveExistingRosterPdfPath } from "../src/lib/pdf/roster-file";
 
 const PRIVATE_DATA_DIR_RELATIVE = "private-data";
 const REPORT_PDF_RELATIVE = "private-data/StudentGradeRepor.pdf";
