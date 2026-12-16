@@ -24,6 +24,7 @@ export interface CredentialLoginFormProps {
   /** Where to navigate after a successful sign-in. */
   readonly redirectTo: string;
   readonly passwordHint?: string;
+  readonly passwordLabel?: string;
   readonly submitLabel?: string;
 }
 
@@ -46,6 +47,7 @@ export function CredentialLoginForm({
   invalidCredentialsMessage,
   redirectTo,
   passwordHint = "Passwords are case-sensitive.",
+  passwordLabel = "Password",
   submitLabel = "Sign in",
 }: CredentialLoginFormProps) {
   const router = useRouter();
@@ -179,7 +181,7 @@ export function CredentialLoginForm({
           htmlFor={passwordId}
           className="block text-sm font-medium text-navy"
         >
-          Password
+          {passwordLabel}
         </label>
         <div className="relative mt-1.5">
           <input

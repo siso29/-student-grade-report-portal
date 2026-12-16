@@ -14,9 +14,10 @@ export function LoginForm() {
       identifierLabel="Student ID"
       identifierPlaceholder="e.g. RMD15003"
       identifierAutoComplete="username"
-      invalidCredentialsMessage="Invalid student ID or password."
+      invalidCredentialsMessage="Invalid student ID or PIN/password."
       redirectTo="/dashboard"
-      passwordHint="Passwords are case-sensitive."
+      passwordLabel="PIN or Password"
+      passwordHint="Enter your private temporary PIN or personal password (case-sensitive)."
     />
   );
 }
