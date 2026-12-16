@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ReportViewer } from "@/components/student/report-viewer";
 import {
   formatGpa,
   formatGradeValue,
@@ -8,6 +9,7 @@ import {
 } from "@/lib/grades/results";
 import { requireStudentWithChangedPassword } from "@/server/dal/auth";
 import { getCurrentStudentResults } from "@/server/dal/results";
+import { getCurrentStudentReportMetadata } from "@/server/dal/student-report";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -39,7 +41,10 @@ function StatCard({
 
 export default async function DashboardPage() {
   const student = await requireStudentWithChangedPassword();
-  const terms = await getCurrentStudentResults();
+  const [terms, reportMeta] = await Promise.all([
+    getCurrentStudentResults(),
+    getCurrentStudentReportMetadata(),
+  ]);
 
   const latestTerm = terms[0] ?? null;
   const latestSummary = latestTerm?.summary ?? null;
@@ -103,6 +108,17 @@ export default async function DashboardPage() {
         </section>
       ) : null}
 
+      {reportMeta.hasReport || terms.length === 0 ? (
+        <ReportViewer
+          studentName={student.fullName}
+          studentId={student.studentId}
+          hasReport={reportMeta.hasReport}
+          academicYear={reportMeta.academicYear}
+          studyYear={reportMeta.studyYear}
+          semester={reportMeta.semester}
+        />
+      ) : null}
+
       {latestTerm ? (
         <section className="dashboard-card rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -122,20 +138,11 @@ export default async function DashboardPage() {
             ) : null}
           </div>
         </section>
-      ) : (
-        <section className="dashboard-card rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
-          <h2 className="text-lg font-semibold text-navy">
-            No published results yet
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-            Your course results and GPA will appear here once the registrar
-            publishes them. Contact the registrar or your department if you
-            believe this is an error.
-          </p>
-        </section>
-      )}
+      ) : null}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {terms.length > 0 ? (
+        <>
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Semester GPA"
           value={formatGpa(latestSummary?.semesterGpa ?? null)}
@@ -286,12 +293,15 @@ export default async function DashboardPage() {
             </div>
           </dl>
         ) : (
-          <p className="mt-3 text-sm leading-6 text-muted">
-            An official GPA summary has not been published for your account yet.
-            Course rows may still appear above while the summary is pending.
-          </p>
-        )}
-      </section>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              An official GPA summary has not been published for your account
+              yet. Course rows may still appear above while the summary is
+              pending.
+            </p>
+          )}
+        </section>
+        </>
+      ) : null}
 
       <section className="rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <h2 className="text-lg font-semibold text-navy">Account</h2>

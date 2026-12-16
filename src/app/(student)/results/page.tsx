@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PrintButton } from "@/components/student/print-button";
+import { ReportViewer } from "@/components/student/report-viewer";
 import {
   formatGpa,
   formatGradeValue,
@@ -13,6 +14,7 @@ import {
   getCurrentStudentResults,
   getStudentResultFilterOptions,
 } from "@/server/dal/results";
+import { getCurrentStudentReportMetadata } from "@/server/dal/student-report";
 
 export const metadata: Metadata = {
   title: "Academic results",
@@ -171,7 +173,10 @@ export default async function ResultsPage({
 
   const requestedYear = firstValue(params.year)?.trim();
   const requestedSemester = firstValue(params.semester)?.trim();
-  const options = await getStudentResultFilterOptions();
+  const [options, reportMeta] = await Promise.all([
+    getStudentResultFilterOptions(),
+    getCurrentStudentReportMetadata(),
+  ]);
 
   const academicYear =
     requestedYear &&
@@ -231,6 +236,15 @@ export default async function ResultsPage({
         </div>
         <PrintButton />
       </div>
+
+      <ReportViewer
+        studentName={student.fullName}
+        studentId={student.studentId}
+        hasReport={reportMeta.hasReport}
+        academicYear={reportMeta.academicYear}
+        studyYear={reportMeta.studyYear}
+        semester={reportMeta.semester}
+      />
 
       {hasAnyResults ? (
         <form
@@ -297,26 +311,25 @@ export default async function ResultsPage({
       ) : null}
 
       {terms.length === 0 ? (
-        <section className="rounded-xl border border-line bg-surface p-8 text-center shadow-sm print:border-0 print:shadow-none">
-          <h2 className="text-lg font-semibold text-navy">
-            {hasAnyResults
-              ? "No results match the selected filters"
-              : "No published results yet"}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-            {hasAnyResults
-              ? "Try a different academic year or semester, or clear the filters to see every published term."
-              : "Your course results and GPA will appear here once they are published by the registrar. Contact the registrar or your department if you believe this is an error."}
-          </p>
-          {hasFilters ? (
-            <Link
-              href="/results"
-              className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white print:hidden"
-            >
-              Show all results
-            </Link>
-          ) : null}
-        </section>
+        hasAnyResults ? (
+          <section className="rounded-xl border border-line bg-surface p-8 text-center shadow-sm print:border-0 print:shadow-none">
+            <h2 className="text-lg font-semibold text-navy">
+              No results match the selected filters
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+              Try a different academic year or semester, or clear the filters to
+              see every published term.
+            </p>
+            {hasFilters ? (
+              <Link
+                href="/results"
+                className="mt-4 inline-flex rounded-md border border-navy px-3 py-2 text-sm font-semibold text-navy transition-colors hover:bg-navy hover:text-white print:hidden"
+              >
+                Show all results
+              </Link>
+            ) : null}
+          </section>
+        ) : null
       ) : (
         <div className="space-y-5 print:space-y-3">
           {terms.map((term) => (
